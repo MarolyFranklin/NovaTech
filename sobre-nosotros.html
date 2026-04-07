@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<!-- Página informativa: equipo, contacto, políticas y FAQ (contenido mayormente estático). -->
+<html lang="es">
+<head>
+    <!-- Metadatos y estilos del sitio. -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Sobre nosotros | NovaTech</title>
+    <meta name="description" content="Información de NovaTech: quiénes somos, contacto, políticas y preguntas frecuentes">
+    <meta name="author" content="Maroly Franklin Lemus">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="icon" type="image/png" href="./img/icon.png" sizes="16x16">
+    <link rel="stylesheet" href="./css/estilos.css" />
+    <link rel="stylesheet" href="./css/responsive.css" />
+</head>
+<body>
+    <!-- Cabecera estándar del sitio (mismo marcado que otras páginas). -->
+    <header class="encabezado">
+      <div class="contenedor barra-superior">
+        <div class="marca">
+          <img class="marca__logo" src="./img/logo.png" alt="NovaTech" width="200" height="48" decoding="async" />
+        </div>
+
+        <form class="buscador encabezado__vista-escritorio" action="./productos.html" method="get" role="search" aria-label="Buscar productos">
+          <i class="buscador__icono fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input class="buscador__entrada" type="search" name="q" placeholder="Busca algo..." />
+        </form>
+
+        <div class="acciones encabezado__vista-escritorio">
+          <a class="accion accion--con-badge" href="./carrito.html" aria-label="Mi carrito, 3 productos">
+            <span class="accion__badge" data-carrito-badge-header aria-hidden="true">3</span>
+            <i class="icono icono--carrito fa-solid fa-cart-shopping" aria-hidden="true"></i>
+            <span class="accion__texto">Mi carrito</span>
+          </a>
+
+          <div class="menu-cuenta" data-menu-cuenta>
+            <button class="accion" type="button" aria-haspopup="menu" aria-expanded="false" data-boton-cuenta>
+              <i class="icono icono--usuario fa-regular fa-user" aria-hidden="true"></i>
+              <span class="accion__texto accion__texto--con-flecha">
+                <span class="accion__texto-etiqueta">Mi cuenta</span>
+                <i class="icono icono--chevron fa-solid fa-chevron-down" aria-hidden="true"></i>
+              </span>
+            </button>
+            <div class="menu-cuenta__desplegable" role="menu" aria-label="Opciones de cuenta" data-desplegable-cuenta>
+              <a class="menu-cuenta__item" role="menuitem" href="./iniciar-sesion.html">Iniciar Sesión</a>
+              <a class="menu-cuenta__item" role="menuitem" href="./registro.html">Registrarse</a>
+            </div>
+          </div>
+        </div>
+
+        <button class="encabezado__hamburguesa encabezado__vista-movil" type="button" aria-expanded="false" aria-controls="encabezado-drawer" aria-label="Abrir menú" data-menu-movil-abrir>
+          <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="encabezado__capa encabezado__vista-movil" data-menu-movil-capa aria-hidden="true"></div>
+
+      <div class="encabezado__drawer encabezado__vista-movil" id="encabezado-drawer" role="dialog" aria-modal="true" aria-label="Menú del sitio" aria-hidden="true" data-menu-movil-drawer inert>
+        <div class="encabezado__drawer-inner">
+          <div class="encabezado__drawer-top">
+            <span class="encabezado__drawer-titulo">Menú</span>
+            <button class="encabezado__drawer-cerrar" type="button" aria-label="Cerrar menú" data-menu-movil-cerrar>
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+          </div>
+          <form class="buscador" action="./productos.html" method="get" role="search" aria-label="Buscar productos">
+            <i class="buscador__icono fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input class="buscador__entrada" type="search" name="q" placeholder="Busca algo..." />
+          </form>
+          <nav class="encabezado__drawer-nav" aria-label="Navegación principal">
+            <a class="encabezado__drawer-enlace" href="./index.html">Inicio</a>
+            <a class="encabezado__drawer-enlace" href="./productos.html">Productos</a>
+            <a class="encabezado__drawer-enlace encabezado__drawer-enlace--activo" href="./sobre-nosotros.html" aria-current="page">Sobre Nosotros</a>
+          </nav>
+          <div class="acciones encabezado__acciones-drawer">
+            <a class="accion accion--drawer-fila" href="#" aria-label="Mi carrito">
+              <i class="icono icono--carrito fa-solid fa-cart-shopping" aria-hidden="true"></i>
+              <span class="accion__texto">Mi carrito</span>
+            </a>
+            <div class="menu-cuenta menu-cuenta--drawer" data-menu-cuenta>
+              <button class="accion accion--drawer-fila" type="button" aria-haspopup="menu" aria-expanded="false" data-boton-cuenta>
+                <i class="icono icono--usuario fa-regular fa-user" aria-hidden="true"></i>
+                <span class="accion__texto accion__texto--con-flecha">
+                  <span class="accion__texto-etiqueta">Mi cuenta</span>
+                  <i class="icono icono--chevron fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </span>
+              </button>
+              <div class="menu-cuenta__desplegable" role="menu" aria-label="Opciones de cuenta" data-desplegable-cuenta>
+                <a class="menu-cuenta__item" role="menuitem" href="./iniciar-sesion.html">Iniciar Sesión</a>
+                <a class="menu-cuenta__item" role="menuitem" href="./registro.html">Registrarse</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="barra-navegacion encabezado__vista-escritorio" aria-label="Navegación principal">
+        <div class="contenedor navegacion">
+          <a class="navegacion__enlace" href="./index.html">Inicio</a>
+          <a class="navegacion__enlace" href="./productos.html">Productos</a>
+          <a class="navegacion__enlace navegacion__enlace--activo" href="./sobre-nosotros.html" aria-current="page">Sobre Nosotros</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="contenido contenido--info">
+      <div class="contenedor">
+        <!-- contenido--info + .info-tarjeta*: diseño de “landing” informativa en estilos.css -->
+        <header class="info-cabecera">
+          <h1 class="info-cabecera__titulo">Información de NovaTech</h1>
+          <span class="info-cabecera__linea" aria-hidden="true"></span>
+          <p class="info-cabecera__subtitulo">Conoce nuestra tienda, contáctanos o revisa nuestras políticas.</p>
+        </header>
+
+        <div class="info-tarjetas">
+          <article class="info-tarjeta">
+            <div class="info-tarjeta__media">
+              <div class="info-tarjeta__circulo">
+                <img class="info-tarjeta__img" src="./img/info-sobre-nosotros.png" alt="Ilustración sobre la tienda y el envío de productos" width="380" height="380" loading="lazy" decoding="async" />
+              </div>
+            </div>
+            <div class="info-tarjeta__cuerpo">
+              <h2 class="info-tarjeta__titulo">Sobre nosotros</h2>
+              <p>NovaTech es una tienda especializada en tecnología pensada para quienes buscan equipos, accesorios y entretenimiento digital con respaldo y asesoría clara.</p>
+              <p>Trabajamos con marcas reconocidas como Samsung, Apple, HP, Lenovo y Xiaomi, priorizando productos originales y opciones alineadas con distintos presupuestos.</p>
+              <p>Nuestro objetivo es ofrecerte una experiencia de compra segura, transparente y cercana, desde la navegación en el sitio hasta el soporte cuando lo necesites.</p>
+            </div>
+          </article>
+
+          <article class="info-tarjeta info-tarjeta--invertida">
+            <div class="info-tarjeta__media">
+              <div class="info-tarjeta__circulo">
+                <img class="info-tarjeta__img" src="./img/info-contacto.png" alt="Ilustración de contacto y atención al cliente" width="380" height="380" loading="lazy" decoding="async" />
+              </div>
+            </div>
+            <div class="info-tarjeta__cuerpo">
+              <h2 class="info-tarjeta__titulo">Contacto</h2>
+              <p>Si tienes dudas sobre un pedido, garantías o disponibilidad, escríbenos o llámanos; con gusto te ayudamos.</p>
+              <dl class="info-contacto">
+                <dt>Correo</dt>
+                <dd><a href="mailto:marolyfranklin9@gmail.com">marolyfranklin9@gmail.com</a></dd>
+                <dt>Teléfono / WhatsApp</dt>
+                <dd><a href="https://wa.me/573115193054" rel="noopener noreferrer">+57 311 519 3054</a></dd>
+              </dl>
+            </div>
+          </article>
+
+          <article class="info-tarjeta">
+            <div class="info-tarjeta__media">
+              <div class="info-tarjeta__circulo">
+                <img class="info-tarjeta__img" src="./img/info-devoluciones.png" alt="Ilustración de devoluciones y garantía" width="380" height="380" loading="lazy" decoding="async" />
+              </div>
+            </div>
+            <div class="info-tarjeta__cuerpo">
+              <h2 class="info-tarjeta__titulo">Políticas de devolución</h2>
+              <ul class="info-tarjeta__lista">
+                <li>Dispones de <strong>7 días calendario</strong> desde la entrega para solicitar una devolución, salvo excepciones legales o productos sellados no retornables, indicados en la ficha del artículo.</li>
+                <li>El producto debe conservar su empaque y accesorios cuando aplique, sin señales de uso indebido, para poder procesar el cambio o reembolso según corresponda.</li>
+                <li>Si recibes un artículo con defecto de fábrica o daño en el envío, contáctanos de inmediato con fotos y datos del pedido para gestionar el reemplazo o la devolución.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="info-tarjeta info-tarjeta--invertida">
+            <div class="info-tarjeta__media">
+              <div class="info-tarjeta__circulo">
+                <img class="info-tarjeta__img" src="./img/info-faq.png" alt="Ilustración de preguntas frecuentes" width="380" height="380" loading="lazy" decoding="async" />
+              </div>
+            </div>
+            <div class="info-tarjeta__cuerpo">
+              <h2 class="info-tarjeta__titulo">Preguntas frecuentes</h2>
+              <ul class="info-faq">
+                <li>
+                  <p class="info-faq__pregunta">¿Los productos son originales?</p>
+                  <p class="info-faq__respuesta">Sí. NovaTech comercializa productos de marcas autorizadas y canales confiables. La información de garantía aparece en cada producto.</p>
+                </li>
+                <li>
+                  <p class="info-faq__pregunta">¿Hacen envíos a todo el país?</p>
+                  <p class="info-faq__respuesta">Los envíos y tiempos de entrega dependen de la cobertura del transportista y de la disponibilidad del stock. Te confirmamos el detalle al finalizar la compra.</p>
+                </li>
+                <li>
+                  <p class="info-faq__pregunta">¿Puedo cambiar un producto por otra referencia?</p>
+                  <p class="info-faq__respuesta">Sujeto a políticas de cambio vigentes y disponibilidad. Escríbenos con tu número de pedido y te indicamos los pasos.</p>
+                </li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+
+    <footer class="pie">
+      <div class="contenedor pie__contenido">
+        <div class="pie__marca">
+          <a class="pie__logo-enlace" href="./index.html" aria-label="NovaTech - Inicio">
+            <img class="pie__logo" src="./img/logo.png" alt="" width="200" height="48" decoding="async" />
+          </a>
+          <p class="pie__descripcion">Tu tienda de tecnología de confianza</p>
+        </div>
+
+        <div class="pie__columna">
+          <p class="pie__titulo">Enlaces rápidos</p>
+          <a class="pie__enlace" href="./index.html">Inicio</a>
+          <a class="pie__enlace" href="./productos.html">Productos</a>
+          <a class="pie__enlace" href="./carrito.html">Carrito</a>
+          <a class="pie__enlace" href="./sobre-nosotros.html">Sobre Nosotros</a>
+        </div>
+
+        <div class="pie__columna">
+          <p class="pie__titulo">Redes sociales</p>
+          <div class="redes">
+            <a class="redes__icono redes__icono--fb" href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+            <a class="redes__icono redes__icono--ig" href="#" aria-label="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+            <a class="redes__icono redes__icono--wa" href="#" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
+          </div>
+        </div>
+
+        <div class="pie__columna pie__columna--pagos">
+          <p class="pie__titulo">Métodos de pago</p>
+          <p class="pagos__intro">Opciones al finalizar la compra.</p>
+          <div class="pagos-logos" aria-label="Medios de pago aceptados">
+            <span class="pagos-logos__marco">
+              <img class="pagos-logos__img pagos-logos__img--nequi" src="./img/pago-nequi.png" alt="Nequi" width="120" height="40" loading="lazy" decoding="async" />
+            </span>
+            <span class="pagos-logos__marco">
+              <img class="pagos-logos__img pagos-logos__img--visa" src="./img/pago-visa.png" alt="Visa" width="120" height="40" loading="lazy" decoding="async" />
+            </span>
+            <span class="pagos-logos__marco">
+              <img class="pagos-logos__img" src="./img/pago-bancolombia.png" alt="Bancolombia" width="140" height="40" loading="lazy" decoding="async" />
+            </span>
+            <span class="pagos-logos__marco">
+              <img class="pagos-logos__img" src="./img/pago-davivienda.png" alt="Davivienda" width="140" height="40" loading="lazy" decoding="async" />
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pie__barra">
+        <div class="contenedor pie__barra-contenido">
+          <p class="pie__derechos">© 2026 NovaTech - Todos los derechos reservados</p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./js/app.js" defer></script>
+</body>
+</html>

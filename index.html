@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<!-- Documento de inicio: portada con carrusel de ofertas, categorías (enlaces al catálogo filtrado), destacados y marcas. -->
+<html lang="es">
+<head>
+    <!-- Metadatos: charset, viewport (móvil), título y descripción para buscadores. -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Tienda NovaTech</title>
+    <meta name="description" content="Tienda virtual de productos tecnologicos">
+    <meta name="author" content="Maroly Franklin Lemus">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="icon" type="image/png" href="./img/icon.png" sizes="16x16">
+    <link rel="stylesheet" href="./css/estilos.css" />
+    <link rel="stylesheet" href="./css/responsive.css" />
+    <!-- Font Awesome (iconos por CDN). estilos.css = apariencia base; responsive.css = anchos tablet/móvil. -->
+</head>
+  <body>
+    <!-- Cabecera fija: logo, buscador (envía ?q= a productos), carrito, cuenta y navegación (escritorio + menú hamburguesa). -->
+    <header class="encabezado">
+      <div class="contenedor barra-superior">
+        <div class="marca">
+          <img class="marca__logo" src="./img/logo.png" alt="NovaTech" width="200" height="48" decoding="async" />
+        </div>
+
+        <form class="buscador encabezado__vista-escritorio" action="./productos.html" method="get" role="search" aria-label="Buscar productos">
+          <i class="buscador__icono fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input class="buscador__entrada" type="search" name="q" placeholder="Busca algo..." />
+        </form>
+
+        <div class="acciones encabezado__vista-escritorio">
+          <a class="accion accion--con-badge" href="./carrito.html" aria-label="Mi carrito, 3 productos">
+            <span class="accion__badge" data-carrito-badge-header aria-hidden="true">3</span>
+            <i class="icono icono--carrito fa-solid fa-cart-shopping" aria-hidden="true"></i>
+            <span class="accion__texto">Mi carrito</span>
+          </a>
+
+          <div class="menu-cuenta" data-menu-cuenta>
+            <button class="accion" type="button" aria-haspopup="menu" aria-expanded="false" data-boton-cuenta>
+              <i class="icono icono--usuario fa-regular fa-user" aria-hidden="true"></i>
+              <span class="accion__texto accion__texto--con-flecha">
+                <span class="accion__texto-etiqueta">Mi cuenta</span>
+                <i class="icono icono--chevron fa-solid fa-chevron-down" aria-hidden="true"></i>
+              </span>
+            </button>
+            <div class="menu-cuenta__desplegable" role="menu" aria-label="Opciones de cuenta" data-desplegable-cuenta>
+              <a class="menu-cuenta__item" role="menuitem" href="./iniciar-sesion.html">Iniciar Sesión</a>
+              <a class="menu-cuenta__item" role="menuitem" href="./registro.html">Registrarse</a>
+            </div>
+          </div>
+        </div>
+
+        <button class="encabezado__hamburguesa encabezado__vista-movil" type="button" aria-expanded="false" aria-controls="encabezado-drawer" aria-label="Abrir menú" data-menu-movil-abrir>
+          <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="encabezado__capa encabezado__vista-movil" data-menu-movil-capa aria-hidden="true"></div>
+
+      <div class="encabezado__drawer encabezado__vista-movil" id="encabezado-drawer" role="dialog" aria-modal="true" aria-label="Menú del sitio" aria-hidden="true" data-menu-movil-drawer inert>
+        <div class="encabezado__drawer-inner">
+          <div class="encabezado__drawer-top">
+            <span class="encabezado__drawer-titulo">Menú</span>
+            <button class="encabezado__drawer-cerrar" type="button" aria-label="Cerrar menú" data-menu-movil-cerrar>
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+          </div>
+          <form class="buscador" action="./productos.html" method="get" role="search" aria-label="Buscar productos">
+            <i class="buscador__icono fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input class="buscador__entrada" type="search" name="q" placeholder="Busca algo..." />
+          </form>
+          <nav class="encabezado__drawer-nav" aria-label="Navegación principal">
+            <a class="encabezado__drawer-enlace encabezado__drawer-enlace--activo" href="./index.html">Inicio</a>
+            <a class="encabezado__drawer-enlace" href="./productos.html">Productos</a>
+            <a class="encabezado__drawer-enlace" href="./sobre-nosotros.html">Sobre Nosotros</a>
+          </nav>
+          <div class="acciones encabezado__acciones-drawer">
+            <a class="accion accion--drawer-fila accion--con-badge" href="./carrito.html" aria-label="Mi carrito, 3 productos">
+              <span class="accion__badge" data-carrito-badge-header aria-hidden="true">3</span>
+              <i class="icono icono--carrito fa-solid fa-cart-shopping" aria-hidden="true"></i>
+              <span class="accion__texto">Mi carrito</span>
+            </a>
+            <div class="menu-cuenta menu-cuenta--drawer" data-menu-cuenta>
+              <button class="accion accion--drawer-fila" type="button" aria-haspopup="menu" aria-expanded="false" data-boton-cuenta>
+                <i class="icono icono--usuario fa-regular fa-user" aria-hidden="true"></i>
+                <span class="accion__texto accion__texto--con-flecha">
+                  <span class="accion__texto-etiqueta">Mi cuenta</span>
+                  <i class="icono icono--chevron fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </span>
+              </button>
+              <div class="menu-cuenta__desplegable" role="menu" aria-label="Opciones de cuenta" data-desplegable-cuenta>
+                <a class="menu-cuenta__item" role="menuitem" href="./iniciar-sesion.html">Iniciar Sesión</a>
+                <a class="menu-cuenta__item" role="menuitem" href="./registro.html">Registrarse</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="barra-navegacion encabezado__vista-escritorio" aria-label="Navegación principal">
+        <div class="contenedor navegacion">
+          <a class="navegacion__enlace navegacion__enlace--activo" href="./index.html">Inicio</a>
+          <a class="navegacion__enlace" href="./productos.html">Productos</a>
+          <a class="navegacion__enlace" href="./sobre-nosotros.html">Sobre Nosotros</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="contenido">
+      <!-- Hero: carrusel de banners promocionales (flechas, puntos). -->
+      <section class="hero" aria-label="Promociones">
+        <div class="contenedor">
+          <div class="carrusel" data-carrusel>
+            <button class="carrusel__flecha carrusel__flecha--izquierda" type="button" aria-label="Anterior" data-carrusel-anterior>
+              <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            </button>
+
+            <div class="carrusel__marco">
+              <div class="carrusel__pista" data-carrusel-pista>
+                <article class="banner" aria-label="Oferta 1">
+                  <img class="banner__fondo" src="./img/banner-ofertas-verano.png" alt="" width="1536" height="1024" decoding="async" />
+                  <div class="banner__contenido">
+                    <p class="banner__titulo">OFERTAS<br />FLASH DE<br />VERANO</p>
+                    <div class="banner__descuento">
+                      <p class="banner__hasta">Hasta</p>
+                      <p class="banner__porcentaje">50%</p>
+                      <p class="banner__detalle">de DESCUENTO</p>
+                      <a class="boton boton--primario" href="#">COMPRA AHORA</a>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="banner" aria-label="Oferta 2">
+                  <img class="banner__fondo" src="./img/banner-lanzamientos.png" alt="" width="1536" height="1024" decoding="async" />
+                  <div class="banner__contenido">
+                    <p class="banner__titulo">NUEVOS<br />LANZAMIENTOS<br />DEL MES</p>
+                    <div class="banner__descuento">
+                      <p class="banner__hasta">Hasta</p>
+                      <p class="banner__porcentaje">30%</p>
+                      <p class="banner__detalle">en selección</p>
+                      <a class="boton boton--primario" href="#">VER MÁS</a>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="banner" aria-label="Oferta 3">
+                  <img class="banner__fondo" src="./img/banner-gaming-audio.png" alt="" width="1536" height="1024" decoding="async" />
+                  <div class="banner__contenido">
+                    <p class="banner__titulo">OFERTAS<br />EN GAMING<br />Y AUDIO</p>
+                    <div class="banner__descuento">
+                      <p class="banner__hasta">Hasta</p>
+                      <p class="banner__porcentaje">40%</p>
+                      <p class="banner__detalle">por tiempo limitado</p>
+                      <a class="boton boton--primario" href="#">APROVECHA</a>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <button class="carrusel__flecha carrusel__flecha--derecha" type="button" aria-label="Siguiente" data-carrusel-siguiente>
+              <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </button>
+
+            <div class="carrusel__puntos" role="tablist" aria-label="Páginas del carrusel">
+              <button class="carrusel__punto carrusel__punto--activo" type="button" aria-label="Ir a la oferta 1" data-carrusel-ir="0"></button>
+              <button class="carrusel__punto" type="button" aria-label="Ir a la oferta 2" data-carrusel-ir="1"></button>
+              <button class="carrusel__punto" type="button" aria-label="Ir a la oferta 3" data-carrusel-ir="2"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tres bloques informativos (envío, pago, devoluciones). -->
+      <section class="beneficios" aria-label="Beneficios de compra">
+        <div class="contenedor beneficios__fila">
+          <div class="beneficio">
+            <i class="icono icono--envio fa-solid fa-truck-fast" aria-hidden="true"></i>
+            <div class="beneficio__texto">
+              <p class="beneficio__titulo">Envío gratis</p>
+              <p class="beneficio__detalle">En compras desde $200.000</p>
+            </div>
+          </div>
+          <div class="beneficio">
+            <i class="icono icono--pago fa-solid fa-shield-halved" aria-hidden="true"></i>
+            <div class="beneficio__texto">
+              <p class="beneficio__titulo">Pago Seguro</p>
+              <p class="beneficio__detalle">Protección en todas tus compras</p>
+            </div>
+          </div>
+          <div class="beneficio">
+            <i class="icono icono--devolucion fa-solid fa-rotate-left" aria-hidden="true"></i>
+            <div class="beneficio__texto">
+              <p class="beneficio__titulo">Devoluciones fáciles</p>
+              <p class="beneficio__detalle">Garantía de devolución de dinero</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cada enlace lleva a productos.html?cat=...; app.js marca el checkbox y filtra (valores: laptop, accesorio, smartphone, gaming). -->
+      <section class="seccion" aria-label="Categorías">
+        <div class="contenedor">
+          <h2 class="titulo-seccion">Categorias Principales</h2>
+          <div class="cuadricula-categorias">
+            <a class="tarjeta-categoria" href="./productos.html?cat=laptop" aria-label="Ver categoría Laptop">
+              <div class="tarjeta-categoria__marco">
+                <img class="tarjeta-categoria__imagen" src="./img/categoria-laptop.png" alt="" width="176" height="140" loading="lazy" decoding="async" />
+              </div>
+              <p class="tarjeta-categoria__texto">Laptop</p>
+            </a>
+            <a class="tarjeta-categoria" href="./productos.html?cat=accesorio" aria-label="Ver categoría Accesorios">
+              <div class="tarjeta-categoria__marco">
+                <img class="tarjeta-categoria__imagen" src="./img/categoria-accesorios.png" alt="" width="176" height="140" loading="lazy" decoding="async" />
+              </div>
+              <p class="tarjeta-categoria__texto">Accesorios</p>
+            </a>
+            <a class="tarjeta-categoria" href="./productos.html?cat=smartphone" aria-label="Ver categoría Smartphone">
+              <div class="tarjeta-categoria__marco">
+                <img class="tarjeta-categoria__imagen" src="./img/categoria-smartphone.png" alt="" width="176" height="140" loading="lazy" decoding="async" />
+              </div>
+              <p class="tarjeta-categoria__texto">Smartphone</p>
+            </a>
+            <a class="tarjeta-categoria" href="./productos.html?cat=gaming" aria-label="Ver categoría Gaming">
+              <div class="tarjeta-categoria__marco">
+                <img class="tarjeta-categoria__imagen" src="./img/categoria-gaming.png" alt="" width="176" height="140" loading="lazy" decoding="async" />
+              </div>
+              <p class="tarjeta-categoria__texto">Gaming</p>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Carrusel de tarjetas rellenado por app.js desde CATALOGO_FICHAS (data-carrusel-productos-*). -->
+      <section class="seccion" aria-label="Productos destacados">
+        <div class="contenedor">
+          <h2 class="titulo-seccion">Productos destacados</h2>
+
+          <div class="carrusel-productos" data-carrusel-productos>
+            <button class="carrusel-productos__flecha carrusel-productos__flecha--izquierda" type="button" aria-label="Anterior" data-carrusel-productos-anterior>
+              <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+            </button>
+
+            <div class="carrusel-productos__marco" data-carrusel-productos-marco>
+              <div class="carrusel-productos__pista" data-carrusel-productos-pista></div>
+            </div>
+
+            <button class="carrusel-productos__flecha carrusel-productos__flecha--derecha" type="button" aria-label="Siguiente" data-carrusel-productos-siguiente>
+              <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </button>
+
+            <div class="carrusel-productos__puntos" role="tablist" aria-label="Páginas de productos destacados" data-carrusel-productos-puntos></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Logos de marcas (solo presentación; sin enlaces). -->
+      <section class="seccion seccion--marcas" aria-label="Marcas">
+        <div class="contenedor">
+          <h2 class="titulo-seccion titulo-seccion--centrado">Marcas que manejamos</h2>
+          <p class="seccion--marcas__subtitulo">Productos originales y garantía con los fabricantes que confías</p>
+          <ul class="marcas">
+            <li class="marca-logo">
+              <img class="marca-logo__img" src="./img/marca-apple.png" alt="Apple" width="140" height="56" loading="lazy" decoding="async" />
+            </li>
+            <li class="marca-logo">
+              <img class="marca-logo__img" src="./img/marca-samsung.png" alt="Samsung" width="140" height="56" loading="lazy" decoding="async" />
+            </li>
+            <li class="marca-logo">
+              <img class="marca-logo__img" src="./img/marca-hp.png" alt="HP" width="140" height="56" loading="lazy" decoding="async" />
+            </li>
+            <li class="marca-logo">
+              <img class="marca-logo__img" src="./img/marca-lenovo.png" alt="Lenovo" width="140" height="56" loading="lazy" decoding="async" />
+            </li>
+            <li class="marca-logo">
+              <img class="marca-logo__img" src="./img/marca-lg.png" alt="LG" width="140" height="56" loading="lazy" decoding="async" />
+            </li>
+            <li class="marca-logo">
+              <img class="marca-logo__img" src="./img/marca-xiaomi.png" alt="Xiaomi" width="140" height="56" loading="lazy" decoding="async" />
+            </li>
+            <li class="marca-logo">
+              <img class="marca-logo__img" src="./img/marca-logitech.png" alt="Logitech" width="140" height="56" loading="lazy" decoding="async" />
+            </li>
+            <li class="marca-logo">
+              <img class="marca-logo__img" src="./img/marca-playstation.png" alt="PlayStation" width="140" height="56" loading="lazy" decoding="async" />
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- Pie: enlaces, redes, métodos de pago y barra de copyright (misma estructura en todas las páginas). -->
+    <footer class="pie">
+      <div class="contenedor pie__contenido">
+        <div class="pie__marca">
+          <a class="pie__logo-enlace" href="./index.html" aria-label="NovaTech - Inicio">
+            <img class="pie__logo" src="./img/logo.png" alt="" width="200" height="48" decoding="async" />
+          </a>
+          <p class="pie__descripcion">Tu tienda de tecnología de confianza</p>
+        </div>
+
+        <div class="pie__columna">
+          <p class="pie__titulo">Enlaces rápidos</p>
+          <a class="pie__enlace" href="./index.html">Inicio</a>
+          <a class="pie__enlace" href="./productos.html">Productos</a>
+          <a class="pie__enlace" href="./carrito.html">Carrito</a>
+          <a class="pie__enlace" href="./sobre-nosotros.html">Sobre Nosotros</a>
+        </div>
+
+        <div class="pie__columna">
+          <p class="pie__titulo">Redes sociales</p>
+          <div class="redes">
+            <a class="redes__icono redes__icono--fb" href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+            <a class="redes__icono redes__icono--ig" href="#" aria-label="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+            <a class="redes__icono redes__icono--wa" href="#" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
+          </div>
+        </div>
+
+        <div class="pie__columna pie__columna--pagos">
+          <p class="pie__titulo">Métodos de pago</p>
+          <p class="pagos__intro">Opciones al finalizar la compra.</p>
+          <div class="pagos-logos" aria-label="Medios de pago aceptados">
+            <span class="pagos-logos__marco">
+              <img class="pagos-logos__img pagos-logos__img--nequi" src="./img/pago-nequi.png" alt="Nequi" width="120" height="40" loading="lazy" decoding="async" />
+            </span>
+            <span class="pagos-logos__marco">
+              <img class="pagos-logos__img pagos-logos__img--visa" src="./img/pago-visa.png" alt="Visa" width="120" height="40" loading="lazy" decoding="async" />
+            </span>
+            <span class="pagos-logos__marco">
+              <img class="pagos-logos__img" src="./img/pago-bancolombia.png" alt="Bancolombia" width="140" height="40" loading="lazy" decoding="async" />
+            </span>
+            <span class="pagos-logos__marco">
+              <img class="pagos-logos__img" src="./img/pago-davivienda.png" alt="Davivienda" width="140" height="40" loading="lazy" decoding="async" />
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pie__barra">
+        <div class="contenedor pie__barra-contenido">
+          <p class="pie__derechos">© 2026 NovaTech - Todos los derechos reservados</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- CATALOGO_FICHAS define productos; app.js (defer) inicializa menús, carruseles y catálogo si la página lo usa. -->
+    <script src="./js/catalogo-fichas.js"></script>
+    <script src="./js/app.js" defer></script>
+  </body>
+</html>

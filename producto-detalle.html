@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<!-- Ficha dinámica: URL ?p=slug-del-producto (y opcional &c=id de color). Los datos salen de CATALOGO_FICHAS. -->
+<html lang="es">
+<head>
+    <!-- Estilos globales + responsive; la galería y opciones usan clases .ficha-* en estilos.css -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Ficha de producto | NovaTech</title>
+    <meta name="description" content="Detalle del producto en NovaTech: colores, almacenamiento y descripción.">
+    <meta name="author" content="Maroly Franklin Lemus">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="icon" type="image/png" href="./img/icon.png" sizes="16x16">
+    <link rel="stylesheet" href="./css/estilos.css" />
+    <link rel="stylesheet" href="./css/responsive.css" />
+</head>
+<body>
+    <header class="encabezado">
+      <div class="contenedor barra-superior">
+        <div class="marca">
+          <img class="marca__logo" src="./img/logo.png" alt="NovaTech" width="200" height="48" decoding="async" />
+        </div>
+
+        <form class="buscador encabezado__vista-escritorio" action="./productos.html" method="get" role="search" aria-label="Buscar productos">
+          <i class="buscador__icono fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input class="buscador__entrada" type="search" name="q" placeholder="Busca algo..." />
+        </form>
+
+        <div class="acciones encabezado__vista-escritorio">
+          <a class="accion accion--con-badge" href="./carrito.html" aria-label="Mi carrito, 3 productos">
+            <span class="accion__badge" data-carrito-badge-header aria-hidden="true">3</span>
+            <i class="icono icono--carrito fa-solid fa-cart-shopping" aria-hidden="true"></i>
+            <span class="accion__texto">Mi carrito</span>
+          </a>
+
+          <div class="menu-cuenta" data-menu-cuenta>
+            <button class="accion" type="button" aria-haspopup="menu" aria-expanded="false" data-boton-cuenta>
+              <i class="icono icono--usuario fa-regular fa-user" aria-hidden="true"></i>
+              <span class="accion__texto accion__texto--con-flecha">
+                <span class="accion__texto-etiqueta">Mi cuenta</span>
+                <i class="icono icono--chevron fa-solid fa-chevron-down" aria-hidden="true"></i>
+              </span>
+            </button>
+            <div class="menu-cuenta__desplegable" role="menu" aria-label="Opciones de cuenta" data-desplegable-cuenta>
+              <a class="menu-cuenta__item" role="menuitem" href="./iniciar-sesion.html">Iniciar Sesión</a>
+              <a class="menu-cuenta__item" role="menuitem" href="./registro.html">Registrarse</a>
+            </div>
+          </div>
+        </div>
+
+        <button class="encabezado__hamburguesa encabezado__vista-movil" type="button" aria-expanded="false" aria-controls="encabezado-drawer" aria-label="Abrir menú" data-menu-movil-abrir>
+          <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="encabezado__capa encabezado__vista-movil" data-menu-movil-capa aria-hidden="true"></div>
+
+      <div class="encabezado__drawer encabezado__vista-movil" id="encabezado-drawer" role="dialog" aria-modal="true" aria-label="Menú del sitio" aria-hidden="true" data-menu-movil-drawer inert>
+        <div class="encabezado__drawer-inner">
+          <div class="encabezado__drawer-top">
+            <span class="encabezado__drawer-titulo">Menú</span>
+            <button class="encabezado__drawer-cerrar" type="button" aria-label="Cerrar menú" data-menu-movil-cerrar>
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+          </div>
+          <form class="buscador" action="./productos.html" method="get" role="search" aria-label="Buscar productos">
+            <i class="buscador__icono fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input class="buscador__entrada" type="search" name="q" placeholder="Busca algo..." />
+          </form>
+          <nav class="encabezado__drawer-nav" aria-label="Navegación principal">
+            <a class="encabezado__drawer-enlace" href="./index.html">Inicio</a>
+            <a class="encabezado__drawer-enlace encabezado__drawer-enlace--activo" href="./productos.html" aria-current="page">Productos</a>
+            <a class="encabezado__drawer-enlace" href="./sobre-nosotros.html">Sobre Nosotros</a>
+          </nav>
+          <div class="acciones encabezado__acciones-drawer">
+            <a class="accion accion--drawer-fila accion--con-badge" href="./carrito.html" aria-label="Mi carrito, 3 productos">
+              <span class="accion__badge" data-carrito-badge-header aria-hidden="true">3</span>
+              <i class="icono icono--carrito fa-solid fa-cart-shopping" aria-hidden="true"></i>
+              <span class="accion__texto">Mi carrito</span>
+            </a>
+            <div class="menu-cuenta menu-cuenta--drawer" data-menu-cuenta>
+              <button class="accion accion--drawer-fila" type="button" aria-haspopup="menu" aria-expanded="false" data-boton-cuenta>
+                <i class="icono icono--usuario fa-regular fa-user" aria-hidden="true"></i>
+                <span class="accion__texto accion__texto--con-flecha">
+                  <span class="accion__texto-etiqueta">Mi cuenta</span>
+                  <i class="icono icono--chevron fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </span>
+              </button>
+              <div class="menu-cuenta__desplegable" role="menu" aria-label="Opciones de cuenta" data-desplegable-cuenta>
+                <a class="menu-cuenta__item" role="menuitem" href="./iniciar-sesion.html">Iniciar Sesión</a>
+                <a class="menu-cuenta__item" role="menuitem" href="./registro.html">Registrarse</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="barra-navegacion encabezado__vista-escritorio" aria-label="Navegación principal">
+        <div class="contenedor navegacion">
+          <a class="navegacion__enlace" href="./index.html">Inicio</a>
+          <a class="navegacion__enlace navegacion__enlace--activo" href="./productos.html" aria-current="page">Productos</a>
+          <a class="navegacion__enlace" href="./sobre-nosotros.html">Sobre Nosotros</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="contenido contenido--ficha">
+      <!-- data-ficha-*: puntos de enganche para configurarFichaProducto() en app.js -->
+      <div class="contenedor" data-ficha-producto>
+        <nav class="catalogo-miga ficha-miga" aria-label="Miga de pan">
+          <a href="./productos.html">Productos</a>
+          <span aria-hidden="true"> / </span>
+          <span class="ficha-miga__actual" data-ficha-miga-actual aria-current="page"></span>
+        </nav>
+
+        <p class="ficha-error" data-ficha-error hidden>
+          No encontramos ese producto. <a href="./productos.html">Volver al catálogo</a> o elige otro enlace con <code>?p=</code> y el identificador (por ejemplo <code>producto-detalle.html?p=iphone-14</code>).
+        </p>
+
+        <article class="ficha-producto" data-ficha-cuerpo>
+          <div class="ficha-producto__grid">
+            <div class="ficha-galeria">
+              <span class="ficha-galeria__badge" data-ficha-badge-wrap hidden><span data-ficha-badge-text></span></span>
+              <div class="ficha-galeria__principal">
+                <img class="ficha-galeria__img-principal" data-ficha-img-principal alt="" width="640" height="480" decoding="async" />
+              </div>
+              <div class="ficha-galeria__carril">
+                <button type="button" class="ficha-galeria__nav ficha-galeria__nav--prev" aria-label="Miniaturas anteriores" data-ficha-gal-prev>
+                  <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                </button>
+                <div class="ficha-galeria__miniaturas" data-ficha-miniaturas role="tablist" aria-label="Colores del producto"></div>
+                <button type="button" class="ficha-galeria__nav ficha-galeria__nav--sig" aria-label="Miniaturas siguientes" data-ficha-gal-sig>
+                  <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="ficha-producto__info">
+              <h1 class="ficha-producto__titulo" data-ficha-titulo></h1>
+              <p class="ficha-producto__marca" data-ficha-marca></p>
+              <div class="ficha-producto__estrellas" data-ficha-estrellas></div>
+              <p class="ficha-producto__precio" data-ficha-precio></p>
+              <p class="ficha-producto__stock" data-ficha-stock-ok>
+                <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                Stock disponible
+              </p>
+              <p class="ficha-producto__stock ficha-producto__stock--no" data-ficha-stock-no hidden>
+                <i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>
+                Sin stock
+              </p>
+
+              <div class="ficha-opciones" data-ficha-bloque-colores role="group" aria-labelledby="ficha-color-leyenda">
+                <span id="ficha-color-leyenda" class="ficha-opciones__leyenda">Color</span>
+                <div class="ficha-colores" data-ficha-colores></div>
+              </div>
+
+              <div class="ficha-opciones" data-ficha-bloque-almacenamiento role="group" aria-labelledby="ficha-storage-leyenda">
+                <span id="ficha-storage-leyenda" class="ficha-opciones__leyenda">Almacenamiento</span>
+                <div class="ficha-pills" data-ficha-almacenamiento></div>
+              </div>
+
+              <div class="ficha-cantidad">
+                <label class="ficha-cantidad__leyenda" for="ficha-cantidad-input">Cantidad</label>
+                <input class="ficha-cantidad__input" id="ficha-cantidad-input" type="number" name="cantidad" min="1" max="99" value="1" inputmode="numeric" data-ficha-cantidad />
+              </div>
+
+              <button type="button" class="boton ficha-producto__agregar" data-ficha-agregar-carrito>
+                <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+                Agregar al carrito
+              </button>
+
+              <section class="ficha-descripcion" aria-labelledby="ficha-desc-titulo">
+                <h2 id="ficha-desc-titulo" class="ficha-descripcion__titulo">Descripción</h2>
+                <p class="ficha-descripcion__texto" data-ficha-descripcion></p>
+              </section>
+            </div>
+          </div>
+        </article>
+
+        <!-- Hasta 6 tarjetas generadas por JS a partir del catálogo (misma familia/categoría). -->
+        <section class="ficha-relacionados" data-ficha-relacionados aria-labelledby="ficha-relacionados-titulo">
+          <h2 id="ficha-relacionados-titulo" class="ficha-relacionados__titulo">Productos relacionados</h2>
+          <div class="ficha-relacionados__grid" data-ficha-relacionados-grid></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="pie">
+      <div class="contenedor pie__contenido">
+        <div class="pie__marca">
+          <a class="pie__logo-enlace" href="./index.html" aria-label="NovaTech - Inicio">
+            <img class="pie__logo" src="./img/logo.png" alt="" width="200" height="48" decoding="async" />
+          </a>
+          <p class="pie__descripcion">Tu tienda de tecnología de confianza</p>
+        </div>
+
+        <div class="pie__columna">
+          <p class="pie__titulo">Enlaces rápidos</p>
+          <a class="pie__enlace" href="./index.html">Inicio</a>
+          <a class="pie__enlace" href="./productos.html">Productos</a>
+          <a class="pie__enlace" href="./carrito.html">Carrito</a>
+          <a class="pie__enlace" href="./sobre-nosotros.html">Sobre Nosotros</a>
+        </div>
+
+        <div class="pie__columna">
+          <p class="pie__titulo">Redes sociales</p>
+          <div class="redes">
+            <a class="redes__icono redes__icono--fb" href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+            <a class="redes__icono redes__icono--ig" href="#" aria-label="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+            <a class="redes__icono redes__icono--wa" href="#" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
+          </div>
+        </div>
+
+        <div class="pie__columna pie__columna--pagos">
+          <p class="pie__titulo">Métodos de pago</p>
+          <p class="pagos__intro">Opciones al finalizar la compra.</p>
+          <div class="pagos-logos" aria-label="Medios de pago aceptados">
+            <span class="pagos-logos__marco">
+              <img class="pagos-logos__img pagos-logos__img--nequi" src="./img/pago-nequi.png" alt="Nequi" width="120" height="40" loading="lazy" decoding="async" />
+            </span>
+            <span class="pagos-logos__marco">
+              <img class="pagos-logos__img pagos-logos__img--visa" src="./img/pago-visa.png" alt="Visa" width="120" height="40" loading="lazy" decoding="async" />
+            </span>
+            <span class="pagos-logos__marco">
+              <img class="pagos-logos__img" src="./img/pago-bancolombia.png" alt="Bancolombia" width="140" height="40" loading="lazy" decoding="async" />
+            </span>
+            <span class="pagos-logos__marco">
+              <img class="pagos-logos__img" src="./img/pago-davivienda.png" alt="Davivienda" width="140" height="40" loading="lazy" decoding="async" />
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pie__barra">
+        <div class="contenedor pie__barra-contenido">
+          <p class="pie__derechos">© 2026 NovaTech - Todos los derechos reservados</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Misma fuente de datos; app.js rellena la ficha según ?p= y opcional &c= (configurarFichaProducto) -->
+    <script src="./js/catalogo-fichas.js"></script>
+    <script src="./js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<!-- Área Mi cuenta: direcciones de envío (sesión demo vía sessionStorage). -->
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <title>Direcciones | NovaTech</title>
+    <meta name="description" content="Gestiona tus direcciones de envío en NovaTech">
+    <meta name="author" content="Maroly Franklin Lemus">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="icon" type="image/png" href="./img/icon.png" sizes="16x16">
+    <link rel="stylesheet" href="./css/estilos.css" />
+    <link rel="stylesheet" href="./css/responsive.css" />
+</head>
+<body class="pagina-cuenta pagina-cuenta--direcciones">
+    <header class="encabezado">
+      <div class="contenedor barra-superior">
+        <a class="marca marca--enlace-inicio" href="./index.html" aria-label="NovaTech - Volver al inicio">
+          <img class="marca__logo" src="./img/logo.png" alt="" width="200" height="48" decoding="async" />
+        </a>
+
+        <form class="buscador encabezado__vista-escritorio" action="./productos.html" method="get" role="search" aria-label="Buscar productos">
+          <i class="buscador__icono fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input class="buscador__entrada" type="search" name="q" placeholder="Busca algo..." />
+        </form>
+
+        <div class="acciones encabezado__vista-escritorio">
+          <a class="accion accion--con-badge" href="./carrito.html" aria-label="Mi carrito, 3 productos">
+            <span class="accion__badge" data-carrito-badge-header aria-hidden="true">3</span>
+            <i class="icono icono--carrito fa-solid fa-cart-shopping" aria-hidden="true"></i>
+            <span class="accion__texto">Mi carrito</span>
+          </a>
+
+          <div class="menu-cuenta" data-menu-cuenta>
+            <button class="accion" type="button" aria-haspopup="menu" aria-expanded="false" data-boton-cuenta>
+              <i class="icono icono--usuario fa-regular fa-user" aria-hidden="true"></i>
+              <span class="accion__texto accion__texto--con-flecha">
+                <span class="accion__texto-etiqueta">Mi cuenta</span>
+                <i class="icono icono--chevron fa-solid fa-chevron-down" aria-hidden="true"></i>
+              </span>
+            </button>
+            <div class="menu-cuenta__desplegable" role="menu" aria-label="Opciones de cuenta" data-desplegable-cuenta>
+              <a class="menu-cuenta__item" role="menuitem" href="./iniciar-sesion.html">Iniciar sesión</a>
+              <a class="menu-cuenta__item" role="menuitem" href="./registro.html">Registrarse</a>
+            </div>
+          </div>
+        </div>
+
+        <button class="encabezado__hamburguesa encabezado__vista-movil" type="button" aria-expanded="false" aria-controls="encabezado-drawer" aria-label="Abrir menú" data-menu-movil-abrir>
+          <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="encabezado__capa encabezado__vista-movil" data-menu-movil-capa aria-hidden="true"></div>
+
+      <div class="encabezado__drawer encabezado__vista-movil" id="encabezado-drawer" role="dialog" aria-modal="true" aria-label="Menú del sitio" aria-hidden="true" data-menu-movil-drawer inert>
+        <div class="encabezado__drawer-inner">
+          <div class="encabezado__drawer-top">
+            <span class="encabezado__drawer-titulo">Menú</span>
+            <button class="encabezado__drawer-cerrar" type="button" aria-label="Cerrar menú" data-menu-movil-cerrar>
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+          </div>
+          <form class="buscador" action="./productos.html" method="get" role="search" aria-label="Buscar productos">
+            <i class="buscador__icono fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input class="buscador__entrada" type="search" name="q" placeholder="Busca algo..." />
+          </form>
+          <nav class="encabezado__drawer-nav" aria-label="Navegación principal">
+            <a class="encabezado__drawer-enlace" href="./index.html">Inicio</a>
+            <a class="encabezado__drawer-enlace" href="./productos.html">Productos</a>
+            <a class="encabezado__drawer-enlace" href="./sobre-nosotros.html">Sobre Nosotros</a>
+          </nav>
+          <div class="acciones encabezado__acciones-drawer">
+            <a class="accion accion--drawer-fila accion--con-badge" href="./carrito.html" aria-label="Mi carrito, 3 productos">
+              <span class="accion__badge" data-carrito-badge-header aria-hidden="true">3</span>
+              <i class="icono icono--carrito fa-solid fa-cart-shopping" aria-hidden="true"></i>
+              <span class="accion__texto">Mi carrito</span>
+            </a>
+            <div class="menu-cuenta menu-cuenta--drawer" data-menu-cuenta>
+              <button class="accion accion--drawer-fila" type="button" aria-haspopup="menu" aria-expanded="false" data-boton-cuenta>
+                <i class="icono icono--usuario fa-regular fa-user" aria-hidden="true"></i>
+                <span class="accion__texto accion__texto--con-flecha">
+                  <span class="accion__texto-etiqueta">Mi cuenta</span>
+                  <i class="icono icono--chevron fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </span>
+              </button>
+              <div class="menu-cuenta__desplegable" role="menu" aria-label="Opciones de cuenta" data-desplegable-cuenta>
+                <a class="menu-cuenta__item" role="menuitem" href="./iniciar-sesion.html">Iniciar sesión</a>
+                <a class="menu-cuenta__item" role="menuitem" href="./registro.html">Registrarse</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="barra-navegacion encabezado__vista-escritorio" aria-label="Navegación principal">
+        <div class="contenedor navegacion">
+          <a class="navegacion__enlace" href="./index.html">Inicio</a>
+          <a class="navegacion__enlace" href="./productos.html">Productos</a>
+          <a class="navegacion__enlace" href="./sobre-nosotros.html">Sobre Nosotros</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="contenido contenido--cuenta" data-pagina-direcciones>
+      <div class="contenedor">
+        <p class="cuenta-migas">
+          <a href="./editar-perfil.html">Mi cuenta</a>
+          <span class="cuenta-migas__sep" aria-hidden="true">/</span>
+          <span class="cuenta-migas__actual">Direcciones</span>
+        </p>
+
+        <nav class="cuenta-subnav-movil" aria-label="Secciones de tu cuenta">
+          <ul class="cuenta-subnav-movil__lista">
+            <li class="cuenta-subnav-movil__item">
+              <a class="cuenta-subnav-movil__link" href="./editar-perfil.html"><i class="fa-solid fa-user-pen" aria-hidden="true"></i> Perfil</a>
+            </li>
+            <li class="cuenta-subnav-movil__item">
+              <a class="cuenta-subnav-movil__link cuenta-subnav-movil__link--activo" href="./cuenta-direcciones.html" aria-current="page"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Direcciones</a>
+            </li>
+            <li class="cuenta-subnav-movil__item">
+              <a class="cuenta-subnav-movil__link" href="./cuenta-pedidos.html"><i class="fa-solid fa-truck-fast" aria-hidden="true"></i> Pedidos</a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="cuenta-layout">
+          <aside class="cuenta-sidebar cuenta-rail" aria-label="Menú de tu cuenta">
+            <div class="cuenta-rail__hero">
+              <p class="cuenta-rail__eyebrow">Área privada</p>
+              <h2 class="cuenta-rail__titulo">Mi cuenta</h2>
+              <div class="cuenta-rail__perfil">
+                <div class="cuenta-rail__avatar-ring" aria-hidden="true">
+                  <span class="cuenta-rail__icono-user"><i class="fa-solid fa-user" aria-hidden="true"></i></span>
+                </div>
+                <p class="cuenta-rail__saludo" data-cuenta-saludo>Hola, DIANA</p>
+                <p class="cuenta-rail__correo" data-cuenta-correo-sidebar>dianalopez@gmail.com</p>
+              </div>
+            </div>
+            <nav class="cuenta-rail__nav" aria-label="Secciones de cuenta">
+              <p class="cuenta-rail__nav-leyenda" id="cuenta-rail-nav-lbl">Navegación</p>
+              <ul class="cuenta-nav cuenta-nav--rail" aria-labelledby="cuenta-rail-nav-lbl">
+                <li class="cuenta-nav__item">
+                  <a class="cuenta-nav__link" href="./editar-perfil.html">
+                    <i class="fa-solid fa-user-pen" aria-hidden="true"></i> Editar perfil
+                  </a>
+                </li>
+                <li class="cuenta-nav__item">
+                  <a class="cuenta-nav__link cuenta-nav__link--activo" href="./cuenta-direcciones.html" aria-current="page">
+                    <i class="fa-solid fa-location-dot" aria-hidden="true"></i> Direcciones
+                  </a>
+                </li>
+                <li class="cuenta-nav__item">
+                  <a class="cuenta-nav__link" href="./cuenta-pedidos.html">
+                    <i class="fa-solid fa-truck-fast" aria-hidden="true"></i> Pedidos
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </aside>
+
+          <div class="cuenta-principal">
+            <div class="cuenta-panel cuenta-panel--dir-v2">
+              <header class="cuenta-dir-v2-cab">
+                <h1 class="cuenta-panel__titulo">Direcciones</h1>
+              </header>
+
+              <div class="cuenta-dir-v2-tabs" role="tablist" aria-label="Modo de trabajo con direcciones">
+                <button type="button" class="cuenta-dir-v2-tab" role="tab" id="dir-tab-gestion" aria-selected="true" aria-controls="dir-panel-gestion" data-dir-tab="gestion">Gestionar</button>
+                <button type="button" class="cuenta-dir-v2-tab" role="tab" id="dir-tab-alta" aria-selected="false" aria-controls="dir-panel-alta" data-dir-tab="alta">Registrar nueva</button>
+              </div>
+
+              <div class="cuenta-dir-v2-panel" id="dir-panel-gestion" role="tabpanel" aria-labelledby="dir-tab-gestion" data-dir-panel="gestion">
+                <div class="cuenta-dir-v2-panel-head">
+                  <h2 class="cuenta-dir-v2-panel-head__tit">Tus registros</h2>
+                  <span class="cuenta-dir-v2-panel-head__n" data-dir-contador aria-live="polite">2</span>
+                </div>
+
+                <div class="cuenta-dir-v2-vacio" data-dir-vacio hidden>
+                  <p class="cuenta-dir-v2-vacio__tit">Sin direcciones todavía</p>
+                  <p class="cuenta-dir-v2-vacio__txt">Pasa a <strong>Registrar nueva</strong> y completa el formulario.</p>
+                </div>
+
+                <ul class="cuenta-dir-v2-stack" data-dir-lista>
+                  <li class="cuenta-dir-v2-stack__li">
+                    <article class="cuenta-dir-fila" data-dir-card data-dir-predeterminada>
+                      <div class="cuenta-dir-fila__icono" aria-hidden="true"><i class="fa-solid fa-house-chimney"></i></div>
+                      <div class="cuenta-dir-fila__body">
+                        <div class="cuenta-dir-fila__row1">
+                          <h3 class="cuenta-dir-fila__nombre">Jardín</h3>
+                          <span class="cuenta-dir-fila__chip">Principal</span>
+                        </div>
+                        <p class="cuenta-dir-fila__linea">Calle 22A #05 - 12 · Jardín</p>
+                        <p class="cuenta-dir-fila__linea">Neiva, Huila — Colombia</p>
+                        <p class="cuenta-dir-fila__tel"><i class="fa-solid fa-phone" aria-hidden="true"></i> +57 311 520 1054</p>
+                      </div>
+                      <div class="cuenta-dir-fila__tools">
+                        <button type="button" class="cuenta-dir-fila__btn" data-dir-editar><i class="fa-solid fa-pen" aria-hidden="true"></i><span class="visually-hidden"> Editar</span></button>
+                        <button type="button" class="cuenta-dir-fila__btn cuenta-dir-fila__btn--quitar" data-dir-eliminar><i class="fa-solid fa-trash" aria-hidden="true"></i><span class="visually-hidden"> Eliminar</span></button>
+                      </div>
+                    </article>
+                  </li>
+                  <li class="cuenta-dir-v2-stack__li">
+                    <article class="cuenta-dir-fila" data-dir-card>
+                      <div class="cuenta-dir-fila__icono" aria-hidden="true"><i class="fa-solid fa-briefcase"></i></div>
+                      <div class="cuenta-dir-fila__body">
+                        <div class="cuenta-dir-fila__row1">
+                          <h3 class="cuenta-dir-fila__nombre">Chapinero</h3>
+                        </div>
+                        <p class="cuenta-dir-fila__linea">Carrera 7 #71-21 · Chapinero</p>
+                        <p class="cuenta-dir-fila__linea">Bogotá, Cundinamarca — Colombia</p>
+                        <p class="cuenta-dir-fila__tel"><i class="fa-solid fa-phone" aria-hidden="true"></i> +57 320 880 4410</p>
+                      </div>
+                      <div class="cuenta-dir-fila__tools">
+                        <button type="button" class="cuenta-dir-fila__btn" data-dir-editar><i class="fa-solid fa-pen" aria-hidden="true"></i><span class="visually-hidden"> Editar</span></button>
+                        <button type="button" class="cuenta-dir-fila__btn cuenta-dir-fila__btn--quitar" data-dir-eliminar><i class="fa-solid fa-trash" aria-hidden="true"></i><span class="visually-hidden"> Eliminar</span></button>
+                      </div>
+                    </article>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="cuenta-dir-v2-panel" id="dir-panel-alta" role="tabpanel" aria-labelledby="dir-tab-alta" data-dir-panel="alta" hidden>
+                <p class="cuenta-dir-v2-alta-intro">Registra dónde entregamos el pedido y quién lo recibe; los datos del receptor se cargan desde tu perfil y puedes marcar la dirección como <strong>principal</strong> antes de guardar.</p>
+                <form class="cuenta-dir-v2-form" data-form-direccion action="#" method="post" novalidate>
+                  <fieldset class="cuenta-dir-v2-fieldset">
+                    <legend class="cuenta-dir-v2-legend--bloque">
+                      <span class="cuenta-dir-v2-legend__badge" aria-hidden="true"><i class="fa-solid fa-map-location-dot"></i></span>
+                      <span class="cuenta-dir-v2-legend__text">Ubicación del envío</span>
+                    </legend>
+                    <div class="cuenta-dir-v2-grid2">
+                      <div class="cuenta-campo">
+                        <label class="cuenta-campo__label" for="dir-depto">Departamento</label>
+                        <select class="cuenta-campo__select" id="dir-depto" name="departamento" required>
+                          <option value="">Selecciona…</option>
+                          <option value="huila">Huila</option>
+                          <option value="cundinamarca">Cundinamarca</option>
+                          <option value="antioquia">Antioquia</option>
+                          <option value="valle">Valle del Cauca</option>
+                        </select>
+                      </div>
+                      <div class="cuenta-campo">
+                        <label class="cuenta-campo__label" for="dir-ciudad">Ciudad</label>
+                        <select class="cuenta-campo__select" id="dir-ciudad" name="ciudad" required>
+                          <option value="">Selecciona…</option>
+                          <option value="neiva">Neiva</option>
+                          <option value="bogota">Bogotá D.C.</option>
+                          <option value="medellin">Medellín</option>
+                          <option value="cali">Cali</option>
+                        </select>
+                      </div>
+                      <div class="cuenta-campo cuenta-dir-v2-span2">
+                        <label class="cuenta-campo__label" for="dir-direccion">Dirección</label>
+                        <input class="cuenta-campo__input" id="dir-direccion" name="direccion" type="text" autocomplete="street-address" placeholder="Calle, carrera, número, interior…" required />
+                      </div>
+                      <div class="cuenta-campo cuenta-dir-v2-span2">
+                        <label class="cuenta-campo__label" for="dir-barrio">Barrio</label>
+                        <input class="cuenta-campo__input" id="dir-barrio" name="barrio" type="text" autocomplete="address-level3" placeholder="Barrio o vereda" required />
+                      </div>
+                      <div class="cuenta-campo cuenta-dir-v2-span2">
+                        <label class="cuenta-campo__label" for="dir-desc-residencia">Descripción de residencia <span class="cuenta-dir-v2-opcional">(opcional)</span></label>
+                        <textarea class="cuenta-campo__textarea" id="dir-desc-residencia" name="descripcion_residencia" rows="2" maxlength="280" placeholder="Torre, apartamento, referencias para el mensajero…"></textarea>
+                      </div>
+                    </div>
+                    <label class="cuenta-dir-v2-check">
+                      <input type="checkbox" name="direccion_principal" data-dir-check-predeterminada />
+                      <span>Marcar esta dirección como principal</span>
+                    </label>
+                  </fieldset>
+
+                  <fieldset class="cuenta-dir-v2-fieldset cuenta-dir-v2-seccion--receptor">
+                    <legend class="cuenta-dir-v2-legend--bloque">
+                      <span class="cuenta-dir-v2-legend__badge cuenta-dir-v2-legend__badge--receptor" aria-hidden="true"><i class="fa-solid fa-user-check"></i></span>
+                      <span class="cuenta-dir-v2-legend__text">Datos de quien recibe</span>
+                    </legend>
+                    <div class="cuenta-dir-v2-grid2">
+                      <div class="cuenta-campo">
+                        <label class="cuenta-campo__label" for="dir-rec-nombre">Nombre</label>
+                        <input class="cuenta-campo__input" id="dir-rec-nombre" name="rec_nombre" type="text" autocomplete="given-name" required />
+                      </div>
+                      <div class="cuenta-campo">
+                        <label class="cuenta-campo__label" for="dir-rec-apellido">Apellido</label>
+                        <input class="cuenta-campo__input" id="dir-rec-apellido" name="rec_apellido" type="text" autocomplete="family-name" required />
+                      </div>
+                      <div class="cuenta-campo">
+                        <label class="cuenta-campo__label" for="dir-rec-tipo-doc">Tipo de documento</label>
+                        <select class="cuenta-campo__select" id="dir-rec-tipo-doc" name="rec_tipo_documento" required>
+                          <option value="">Selecciona…</option>
+                          <option value="cc">Cédula de ciudadanía</option>
+                          <option value="ti">Tarjeta de identidad</option>
+                          <option value="ce">Cédula de extranjería</option>
+                          <option value="pa">Pasaporte</option>
+                          <option value="ppt">PPT</option>
+                        </select>
+                      </div>
+                      <div class="cuenta-campo">
+                        <label class="cuenta-campo__label" for="dir-rec-num-doc">Número de identificación</label>
+                        <input class="cuenta-campo__input" id="dir-rec-num-doc" name="rec_numero_documento" type="text" inputmode="numeric" autocomplete="off" maxlength="16" required />
+                      </div>
+                      <div class="cuenta-campo cuenta-dir-v2-span2">
+                        <label class="cuenta-campo__label" for="dir-rec-celular">Celular</label>
+                        <div class="cuenta-tel-wrap cuenta-tel-wrap--dir">
+                          <span class="cuenta-tel__prefijo" title="Colombia +57">🇨🇴 +57</span>
+                          <input class="cuenta-tel__input" id="dir-rec-celular" name="rec_celular" type="tel" inputmode="tel" autocomplete="tel" placeholder="311 520 1054" required />
+                        </div>
+                      </div>
+                    </div>
+                  </fieldset>
+
+                  <div class="cuenta-dir-v2-form-actions">
+                    <button type="submit" class="cuenta-boton-guardar">Guardar dirección</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="pie">
+      <div class="contenedor pie__contenido">
+        <div class="pie__marca">
+          <a class="pie__logo-enlace" href="./index.html" aria-label="NovaTech - Inicio">
+            <img class="pie__logo" src="./img/logo.png" alt="" width="200" height="48" decoding="async" />
+          </a>
+          <p class="pie__descripcion">Tu tienda de tecnología de confianza</p>
+        </div>
+
+        <div class="pie__columna">
+          <p class="pie__titulo">Enlaces rápidos</p>
+          <a class="pie__enlace" href="./index.html">Inicio</a>
+          <a class="pie__enlace" href="./productos.html">Productos</a>
+          <a class="pie__enlace" href="./carrito.html">Carrito</a>
+          <a class="pie__enlace" href="./sobre-nosotros.html">Sobre Nosotros</a>
+        </div>
+
+        <div class="pie__columna">
+          <p class="pie__titulo">Redes sociales</p>
+          <div class="redes">
+            <a class="redes__icono redes__icono--fb" href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+            <a class="redes__icono redes__icono--ig" href="#" aria-label="Instagram"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+            <a class="redes__icono redes__icono--wa" href="#" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
+          </div>
+        </div>
+
+        <div class="pie__columna pie__columna--pagos">
+          <p class="pie__titulo">Métodos de pago</p>
+          <p class="pagos__intro">Opciones al finalizar la compra.</p>
+          <div class="pagos-logos" aria-label="Medios de pago aceptados">
+            <span class="pagos-logos__marco">
+              <img class="pagos-logos__img pagos-logos__img--nequi" src="./img/pago-nequi.png" alt="Nequi" width="120" height="40" loading="lazy" decoding="async" />
+            </span>
+            <span class="pagos-logos__marco">
+              <img class="pagos-logos__img pagos-logos__img--visa" src="./img/pago-visa.png" alt="Visa" width="120" height="40" loading="lazy" decoding="async" />
+            </span>
+            <span class="pagos-logos__marco">
+              <img class="pagos-logos__img" src="./img/pago-bancolombia.png" alt="Bancolombia" width="140" height="40" loading="lazy" decoding="async" />
+            </span>
+            <span class="pagos-logos__marco">
+              <img class="pagos-logos__img" src="./img/pago-davivienda.png" alt="Davivienda" width="140" height="40" loading="lazy" decoding="async" />
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pie__barra">
+        <div class="contenedor pie__barra-contenido">
+          <p class="pie__derechos">© 2026 NovaTech - Todos los derechos reservados</p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./js/app.js" defer></script>
+</body>
+</html>
