@@ -14,7 +14,7 @@
  
  */
 
-/* index.html · carrusel “Productos destacados”: cuántas tarjetas caben por “página” (JS lee esta variable) */
+/* index.html · tamaño lógico del carrusel destacados: tarjetas visibles por “página” (lo lee app.js en .carrusel-productos__marco) */
 .carrusel-productos__marco{
   --productos-por-pagina: 4;
 }
@@ -483,13 +483,16 @@
     display: block;
   }
 
+  /* index.html · hero: altura del .banner (pisa :root de estilos.css solo ≤820px) */
   :root{
     --banner-altura-min: 224px;
     --banner-altura-vw: 37vw;
     --banner-altura-max: 284px;
   }
+  /* index · banner: rejilla y huecos del texto sobre la imagen */
   .banner__contenido{ grid-template-columns: 1fr; text-align: left; gap: .85rem; }
   .banner__descuento{ justify-self: start; text-align: left; }
+  /* index · franja beneficios: de 3 cols a 1; anchos y paddings */
   .beneficios__fila{
     grid-template-columns: 1fr;
     gap: .75rem;
@@ -525,8 +528,11 @@
     text-align: center;
     max-width: none;
   }
+  /* index · categorías: 2 columnas (4→2) */
   .cuadricula-categorias{ grid-template-columns: repeat(2, 1fr); }
+  /* index · logos marcas: huecos de rejilla */
   .marcas{ gap: .45rem .4rem; }
+  /* index · destacados: 2 tarjetas por vista */
   .carrusel-productos__marco{ --productos-por-pagina: 2; }
   /* Pie: 2 columnas en tablet; cada bloque centrado en su celda (marca + enlaces / redes + pagos) */
   .pie__contenido{
@@ -587,9 +593,9 @@
   .catalogo-cabecera{ flex-direction: column; align-items: stretch; }
 }
 
-/* Móvil estrecho: catálogo + index (categorías, marcas, carrusel 1 tarjeta) */
+/* Móvil estrecho: catálogo + index (categorías 1 col, marcas, carrusel destacados 1 tarjeta, logos más bajos) */
 @media (max-width: 460px){
-  /* PÁGINA: productos.html — grid sigue en 2 cols pero tarjetas más compactas */
+  /* productos.html — grid: tarjetas más compactas */
   .catalogo-grid{
     gap: .42rem;
   }
@@ -629,14 +635,18 @@
     font-size: .6875rem;
     gap: .25rem;
   }
+  /* index · destacados: 1 tarjeta por vista */
   .carrusel-productos__marco{ --productos-por-pagina: 1; }
+  /* index · categorías: 1 columna */
   .cuadricula-categorias{ grid-template-columns: 1fr; }
+  /* index · marcas: huecos + altura celdas y logos */
   .marcas{ gap: .35rem .3rem; }
   .marca-logo{
     height: clamp(2.85rem, 14vw, 3.35rem);
     padding: .1rem .12rem;
   }
   .marca-logo__img{ max-height: clamp(2.35rem, 11vw, 2.95rem); }
+  /* index · subtítulo bajo “Marcas que manejamos” */
   .seccion--marcas__subtitulo{
     font-size: .8125rem;
     margin-bottom: 1rem;

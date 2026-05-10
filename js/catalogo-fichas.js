@@ -1,5 +1,10 @@
 /**
  * Convención de archivos: ./img/producto-{slug}-{variante}.png. Las rutas deben existir en disco.
+ *
+ * Promociones aplicadas en carrito y catálogo (orden “Promociones”):
+ * - samsung-galaxy-a54 → promoDescuentoPct: 10 (%)
+ * - airpods-pro-2gen   → promoDescuentoPct: 20 (%)
+ * - dualsense          → promo2x1: true (2x1 en unidades del mismo ítem)
  */
 
 window.CATALOGO_FICHAS = {
@@ -109,6 +114,8 @@ window.CATALOGO_FICHAS = {
     titulo: "Samsung Galaxy A54 5G",
     marca: "Samsung",
     categoria: "smartphone",
+    promoDescuentoPct: 10,
+    promo: 1,
     precioTexto: "$1.249.000",
     valoracion: 5,
     stock: true,
@@ -136,6 +143,9 @@ window.CATALOGO_FICHAS = {
     titulo: "Apple AirPods Pro (2.ª gen)",
     marca: "Apple",
     categoria: "accesorio",
+    /* Promoción: descuento porcentual aplicado automáticamente en el carrito (ver app.js). */
+    promoDescuentoPct: 20,
+    promo: 2,
     precioTexto: "$1.149.000",
     valoracion: 5,
     stock: true,
@@ -251,6 +261,9 @@ window.CATALOGO_FICHAS = {
     titulo: "Control inalámbrico DualSense",
     marca: "PlayStation",
     categoria: "accesorio",
+    /* Promoción 2x1 en unidades del mismo producto (mismo slug/color/almacenamiento). */
+    promo2x1: true,
+    promo: 3,
     precioTexto: "$329.000",
     valoracion: 5,
     stock: true,

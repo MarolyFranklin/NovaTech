@@ -1,12 +1,62 @@
 
+/**
+ * Sobrescribe la alerta nativa para mostrar una notificación estilo "toast"
+ * usando los colores de la marca.
+ */
+window.alert = function(mensaje) {
+  // Crear contenedor si no existe
+  let contenedor = document.getElementById("alerta-personalizada-contenedor");
+  if (!contenedor) {
+    contenedor = document.createElement("div");
+    contenedor.id = "alerta-personalizada-contenedor";
+    document.body.appendChild(contenedor);
+  }
+  
+  // Crear la alerta
+  const alerta = document.createElement("div");
+  alerta.className = "alerta-personalizada";
+  
+  const icono = document.createElement("i");
+  icono.className = "fa-solid fa-bell alerta-personalizada__icono";
+  
+  const texto = document.createElement("span");
+  texto.className = "alerta-personalizada__texto";
+  texto.textContent = mensaje;
+  
+  const btnCerrar = document.createElement("button");
+  btnCerrar.className = "alerta-personalizada__cerrar";
+  btnCerrar.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+  btnCerrar.onclick = () => {
+    alerta.classList.add("alerta-personalizada--oculta");
+    setTimeout(() => alerta.remove(), 300);
+  };
+  
+  alerta.appendChild(icono);
+  alerta.appendChild(texto);
+  alerta.appendChild(btnCerrar);
+  
+  contenedor.appendChild(alerta);
+  
+  // Auto-cerrar después de 4 segundos
+  setTimeout(() => {
+    if (alerta.parentNode) {
+      alerta.classList.add("alerta-personalizada--oculta");
+      setTimeout(() => alerta.remove(), 300);
+    }
+  }, 4000);
+};
+
 // Devuelve el objeto catálogo o null si la página no cargó catalogo-fichas.js
 function catalogoNovaTech() {
   return window.CATALOGO_FICHAS || null;
 }
 
-/* ---------- Sesión demo: claves donde sessionStorage guarda texto (login/registro/perfil de mentira) ---------- */
-const NOVATECH_SESION_KEY = "novatechSesion";
-const NOVATECH_SESION_VALOR = "1";
+/** Acceso al almacén persistente (novatech-store.js); si falta el script, no rompemos el resto de la página. */
+function storeNovaTech() {
+  return window.NovaTechStore || null;
+}
+
+/* ---------- Claves legacy de perfil (ahora persisten en localStorage por usuario; se mantienen por compatibilidad) ---------- */
 const NOVATECH_DOC_TIPO = "novatechDocTipo";
 const NOVATECH_DOC_NUM = "novatechDocNum";
 const NOVATECH_FECHA_NAC = "novatechFechaNac";
@@ -20,14 +70,57 @@ const MENU_CUENTA_HTML_INVITADO = `
 
 const MENU_CUENTA_HTML_AUTH = `
   <a class="menu-cuenta__item" role="menuitem" href="./editar-perfil.html">Mi Cuenta</a>
+  <a class="menu-cuenta__item" role="menuitem" href="#" data-auth-cerrar-sesion>Cerrar sesión</a>
 `;
 
 /** Sincroniza el HTML del desplegable “Mi cuenta” en escritorio y en el drawer (todos los `[data-desplegable-cuenta]`). */
 function pintarMenuCuentaSegunSesion() {
-  const ok = sessionStorage.getItem(NOVATECH_SESION_KEY) === NOVATECH_SESION_VALOR;
+  const st = storeNovaTech();
+  const ok = st ? st.estaAutenticado() : false;
   const html = ok ? MENU_CUENTA_HTML_AUTH : MENU_CUENTA_HTML_INVITADO;
   document.querySelectorAll("[data-desplegable-cuenta]").forEach((el) => {
     el.innerHTML = html;
+  });
+}
+
+/**
+ * Actualiza la burbuja del carrito en cabecera/drawer según cantidad total de unidades.
+ * Invitado: sessionStorage; usuario logueado: localStorage (clave por correo).
+ */
+function aplicarBadgeCarritoGlobal() {
+  const st = storeNovaTech();
+  const email = st && st.estaAutenticado() ? st.emailSesion() : "";
+  const n = st ? st.contarItemsCarrito(email) : 0;
+  const t = String(n);
+  document.querySelectorAll("[data-carrito-badge-header]").forEach((el) => {
+    el.textContent = t;
+  });
+  document.querySelectorAll('a.accion--con-badge[href*="carrito"]').forEach((a) => {
+    const label = n === 0 ? "Mi carrito" : n === 1 ? "Mi carrito, 1 producto" : `Mi carrito, ${n} productos`;
+    a.setAttribute("aria-label", label);
+  });
+}
+
+/** Páginas del área “Mi cuenta” exigen sesión activa (sessionStorage vía NovaTechStore). */
+function protegerPaginasCuenta() {
+  if (!document.body.classList.contains("pagina-cuenta")) return;
+  const st = storeNovaTech();
+  if (!st || !st.estaAutenticado()) {
+    window.location.replace("./iniciar-sesion.html");
+  }
+}
+
+/** Cierra sesión desde el menú (delegación global). */
+function configurarCierreSesionGlobal() {
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-auth-cerrar-sesion]");
+    if (!a) return;
+    e.preventDefault();
+    const st = storeNovaTech();
+    if (st) st.cerrarSesion();
+    pintarMenuCuentaSegunSesion();
+    aplicarBadgeCarritoGlobal();
+    window.location.href = "./iniciar-sesion.html";
   });
 }
 
@@ -37,7 +130,7 @@ function nombreBonitoDesdeCorreo(correo) {
   return local.replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-/** Tras login (demo): guarda sesión y va a editar perfil. */
+/** Login: valida contra localStorage + usuario semilla; sesión en sessionStorage y redirección al inicio. */
 function configurarEnvioLoginDemo() {
   const form = document.querySelector("[data-auth-login-form]");
   if (!form) return;
@@ -47,17 +140,34 @@ function configurarEnvioLoginDemo() {
       form.reportValidity();
       return;
     }
+    const st = storeNovaTech();
+    if (!st) {
+      window.alert("Error: no se cargó el módulo de almacenamiento (novatech-store.js).");
+      return;
+    }
     const correo = form.querySelector('[name="correo"]')?.value?.trim() || "";
-    sessionStorage.setItem(NOVATECH_SESION_KEY, NOVATECH_SESION_VALOR);
-    if (correo) sessionStorage.setItem("novatechCorreo", correo);
-    sessionStorage.setItem("novatechNombre", nombreBonitoDesdeCorreo(correo));
-    window.location.href = "./editar-perfil.html";
+    const clave = form.querySelector('[name="clave"]')?.value || "";
+    const res = st.iniciarSesion(correo, clave);
+    if (!res.ok) {
+      window.alert(res.mensaje || "No se pudo iniciar sesión.");
+      return;
+    }
+    pintarMenuCuentaSegunSesion();
+    aplicarBadgeCarritoGlobal();
+    window.location.href = "./index.html";
   });
 }
 
-/** Separa primer nombre / apellidos desde `novatechNombre` en sessionStorage (formularios de perfil y dirección). */
+/** Separa primer nombre / apellidos desde el perfil persistido del usuario logueado. */
 function partesNombreDesdeAlmacenado() {
-  const full = sessionStorage.getItem("novatechNombre") || "Diana Lopez";
+  const st = storeNovaTech();
+  if (st && st.estaAutenticado()) {
+    const p = st.obtenerPerfil(st.emailSesion());
+    const nom = (p.nombre || "").trim();
+    const ape = (p.apellidos || "").trim();
+    if (nom || ape) return { nombre: nom, apellidos: ape };
+  }
+  const full = "Usuario NovaTech";
   const p = full.trim().split(/\s+/).filter(Boolean);
   if (p.length === 0) return { nombre: "", apellidos: "" };
   if (p.length === 1) return { nombre: p[0], apellidos: "" };
@@ -67,9 +177,11 @@ function partesNombreDesdeAlmacenado() {
 /** Saludo y correo en el rail lateral (área Mi cuenta). */
 function rellenarSidebarCuenta() {
   if (!document.querySelector("[data-cuenta-saludo]")) return;
-  const nombre = sessionStorage.getItem("novatechNombre") || "Diana Lopez";
-  const correo = sessionStorage.getItem("novatechCorreo") || "dianalopez@gmail.com";
-  const partes = nombre.trim().split(/\s+/);
+  const st = storeNovaTech();
+  const correo = st && st.estaAutenticado() ? st.emailSesion() : "Invitado";
+  const nombreCompleto =
+    st && st.estaAutenticado() ? st.nombreSesion() || nombreBonitoDesdeCorreo(correo) : "Invitado";
+  const partes = String(nombreCompleto).trim().split(/\s+/);
   const primero = partes[0] || "Usuario";
   const saludo = `Hola, ${primero.toUpperCase()}`;
   document.querySelectorAll("[data-cuenta-saludo]").forEach((el) => {
@@ -80,13 +192,15 @@ function rellenarSidebarCuenta() {
   });
 }
 
-/** Formulario editar perfil: precarga desde sessionStorage, `max` en fecha de nacimiento = hoy, guardado solo local + alert demo. */
+/** Formulario editar perfil: lectura/escritura en localStorage por usuario (NovaTechStore). */
 function configurarPaginaEditarPerfil() {
   const root = document.querySelector("[data-pagina-editar-perfil]");
   if (!root) return;
+  const st = storeNovaTech();
+  if (!st || !st.estaAutenticado()) return;
 
-  const correo = sessionStorage.getItem("novatechCorreo") || "dianalopez@gmail.com";
-  const { nombre: nomDef, apellidos: apeDef } = partesNombreDesdeAlmacenado();
+  const email = st.emailSesion();
+  const perfil = st.obtenerPerfil(email);
 
   const inpNombre = root.querySelector("#cuenta-nombre");
   const inpApellidos = root.querySelector("#cuenta-apellidos");
@@ -97,19 +211,23 @@ function configurarPaginaEditarPerfil() {
   const inpCelular = root.querySelector("#cuenta-celular");
   const selGen = root.querySelector("#cuenta-genero");
 
-  if (inpNombre) inpNombre.value = nomDef;
-  if (inpApellidos) inpApellidos.value = apeDef;
-  if (selTipoDoc) selTipoDoc.value = sessionStorage.getItem(NOVATECH_DOC_TIPO) || "cc";
-  if (inpNumDoc) inpNumDoc.value = sessionStorage.getItem(NOVATECH_DOC_NUM) || "1234567890";
+  if (inpNombre) inpNombre.value = perfil.nombre || "";
+  if (inpApellidos) inpApellidos.value = perfil.apellidos || "";
+  if (selTipoDoc) selTipoDoc.value = perfil.tipoDoc || "cc";
+  if (inpNumDoc) inpNumDoc.value = perfil.numDoc || "";
   if (inpFechaNac) {
-    inpFechaNac.value = sessionStorage.getItem(NOVATECH_FECHA_NAC) || "1995-06-15";
+    inpFechaNac.value = perfil.fechaNac || "";
     const hoy = new Date();
-    const iso = hoy.toISOString().slice(0, 10);
-    inpFechaNac.max = iso;
+    inpFechaNac.max = hoy.toISOString().slice(0, 10);
   }
-  if (inpCorreo) inpCorreo.value = correo;
-  if (inpCelular) inpCelular.value = sessionStorage.getItem(NOVATECH_TELEFONO) || "311 520 1054";
-  if (selGen) selGen.value = sessionStorage.getItem(NOVATECH_GENERO) || "femenino";
+  if (inpCorreo) {
+    inpCorreo.value = perfil.correo || email;
+    inpCorreo.readOnly = true;
+    inpCorreo.setAttribute("aria-readonly", "true");
+    inpCorreo.title = "El correo identifica tu cuenta y no se puede cambiar aquí.";
+  }
+  if (inpCelular) inpCelular.value = perfil.telefono || "";
+  if (selGen) selGen.value = perfil.genero || "";
 
   const formPerfil = root.querySelector("[data-formulario-perfil]");
   if (formPerfil) {
@@ -119,19 +237,19 @@ function configurarPaginaEditarPerfil() {
         formPerfil.reportValidity();
         return;
       }
-      const n = inpNombre?.value?.trim() || "";
-      const a = inpApellidos?.value?.trim() || "";
-      const nombreCompleto = [n, a].filter(Boolean).join(" ").trim();
-      if (nombreCompleto) sessionStorage.setItem("novatechNombre", nombreCompleto);
-      const c = inpCorreo?.value?.trim();
-      if (c) sessionStorage.setItem("novatechCorreo", c);
-      if (selTipoDoc?.value) sessionStorage.setItem(NOVATECH_DOC_TIPO, selTipoDoc.value);
-      if (inpNumDoc?.value) sessionStorage.setItem(NOVATECH_DOC_NUM, inpNumDoc.value.trim());
-      if (inpFechaNac?.value) sessionStorage.setItem(NOVATECH_FECHA_NAC, inpFechaNac.value);
-      if (inpCelular?.value) sessionStorage.setItem(NOVATECH_TELEFONO, inpCelular.value.trim());
-      if (selGen?.value) sessionStorage.setItem(NOVATECH_GENERO, selGen.value);
+      st.guardarPerfil(email, {
+        nombre: inpNombre?.value?.trim() || "",
+        apellidos: inpApellidos?.value?.trim() || "",
+        tipoDoc: selTipoDoc?.value || "cc",
+        numDoc: inpNumDoc?.value?.trim() || "",
+        fechaNac: inpFechaNac?.value || "",
+        correo: email,
+        telefono: inpCelular?.value?.trim() || "",
+        genero: selGen?.value || "",
+      });
       rellenarSidebarCuenta();
-      window.alert("Demo: los cambios se guardarían en el servidor.");
+      pintarMenuCuentaSegunSesion();
+      window.alert("Cambios guardados en tu perfil local.");
     });
   }
 }
@@ -161,19 +279,21 @@ function textoOpcionSelect(select) {
   return opt ? String(opt.textContent).trim() : "";
 }
 
-/** Campos “receptor” del formulario de nueva dirección desde datos guardados en perfil / sessionStorage. */
+/** Campos “receptor” del formulario de nueva dirección desde el perfil persistido del usuario. */
 function rellenarReceptorDireccionDesdePerfil(root) {
   const { nombre, apellidos } = partesNombreDesdeAlmacenado();
+  const st = storeNovaTech();
+  const perfil = st && st.estaAutenticado() ? st.obtenerPerfil(st.emailSesion()) : {};
   const nom = root.querySelector("#dir-rec-nombre");
   const ape = root.querySelector("#dir-rec-apellido");
   const td = root.querySelector("#dir-rec-tipo-doc");
   const nd = root.querySelector("#dir-rec-num-doc");
   const cel = root.querySelector("#dir-rec-celular");
-  if (nom) nom.value = nombre;
-  if (ape) ape.value = apellidos;
-  if (td) td.value = sessionStorage.getItem(NOVATECH_DOC_TIPO) || "cc";
-  if (nd) nd.value = sessionStorage.getItem(NOVATECH_DOC_NUM) || "1234567890";
-  if (cel) cel.value = sessionStorage.getItem(NOVATECH_TELEFONO) || "311 520 1054";
+  if (nom) nom.value = nombre || perfil.nombre || "";
+  if (ape) ape.value = apellidos || perfil.apellidos || "";
+  if (td) td.value = perfil.tipoDoc || "cc";
+  if (nd) nd.value = perfil.numDoc || "";
+  if (cel) cel.value = perfil.telefono || "";
 }
 
 /** Formato +57 para mostrar en HTML de tarjeta; escapa para uso seguro en `innerHTML`. */
@@ -183,16 +303,54 @@ function celularDireccionParaLista(valor) {
   return t.startsWith("+") ? escaparTextoHtml(t) : escaparTextoHtml(`+57 ${t}`);
 }
 
+/** Genera id estable para filas de dirección (persistencia). */
+function nuevaIdDireccion() {
+  return typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `dir-${Date.now()}`;
+}
+
+/** Pinta una tarjeta de dirección en el DOM a partir del objeto guardado. */
+function htmlTarjetaDireccionDesdeModelo(modelo) {
+  const tituloTarjeta = modelo.barrio || modelo.ciudadTexto || "Dirección";
+  const linea1 = escaparTextoHtml(`${modelo.direccion}${modelo.barrio ? ` · ${modelo.barrio}` : ""}`);
+  const linea2 = escaparTextoHtml(`${modelo.ciudadTexto}${modelo.deptoTexto ? `, ${modelo.deptoTexto}` : ""} — Colombia`);
+  const tituloEsc = escaparTextoHtml(tituloTarjeta);
+  const telEsc = celularDireccionParaLista(modelo.cel);
+  const telBloque = telEsc
+    ? `<p class="cuenta-dir-fila__tel"><i class="fa-solid fa-phone" aria-hidden="true"></i> ${telEsc}</p>`
+    : `<p class="cuenta-dir-fila__tel cuenta-dir-fila__tel--muted"><i class="fa-solid fa-phone" aria-hidden="true"></i> Sin celular</p>`;
+  const descBloque = modelo.desc
+    ? `<p class="cuenta-dir-fila__linea cuenta-dir-fila__linea--nota">${escaparTextoHtml(modelo.desc)}</p>`
+    : "";
+  const chipHtml = modelo.predeterminada ? `<span class="cuenta-dir-fila__chip">Principal</span>` : "";
+  return [
+    `<article class="cuenta-dir-fila" data-dir-card data-dir-id="${escaparTextoHtml(modelo.id)}"${modelo.predeterminada ? " data-dir-predeterminada" : ""}>`,
+    `<div class="cuenta-dir-fila__icono" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></div>`,
+    `<div class="cuenta-dir-fila__body">`,
+    `<div class="cuenta-dir-fila__row1"><h3 class="cuenta-dir-fila__nombre">${tituloEsc}</h3>${chipHtml}</div>`,
+    `<p class="cuenta-dir-fila__linea">${linea1}</p><p class="cuenta-dir-fila__linea">${linea2}</p>`,
+    `${descBloque}${telBloque}</div>`,
+    `<div class="cuenta-dir-fila__tools">`,
+    `<button type="button" class="cuenta-dir-fila__btn" data-dir-editar><i class="fa-solid fa-pen" aria-hidden="true"></i><span class="visually-hidden"> Editar</span></button>`,
+    `<button type="button" class="cuenta-dir-fila__btn cuenta-dir-fila__btn--quitar" data-dir-eliminar><i class="fa-solid fa-trash" aria-hidden="true"></i><span class="visually-hidden"> Eliminar</span></button>`,
+    `</div></article>`,
+  ].join("");
+}
+
 /**
- * Direcciones: pestañas Gestionar / Registrar, alta con `innerHTML` pero textos escapados con `escaparTextoHtml`;
- * eliminar/edición son demo (confirm/alert).
+ * Direcciones: pestañas Gestionar / Registrar; persistencia por usuario en localStorage.
  */
 function configurarPaginaDirecciones() {
   const root = document.querySelector("[data-pagina-direcciones]");
   if (!root) return;
+  const st = storeNovaTech();
+  if (!st || !st.estaAutenticado()) return;
+  const email = st.emailSesion();
 
   const tabs = root.querySelectorAll("[data-dir-tab]");
   const panels = root.querySelectorAll("[data-dir-panel]");
+  const lista = root.querySelector("[data-dir-lista]");
+  const form = root.querySelector("[data-form-direccion]");
+  let idEdicion = "";
 
   function activarModo(modo) {
     tabs.forEach((t) => {
@@ -206,13 +364,60 @@ function configurarPaginaDirecciones() {
   }
 
   tabs.forEach((btn) => {
-    btn.addEventListener("click", () => activarModo(btn.getAttribute("data-dir-tab") || "gestion"));
+    btn.addEventListener("click", () => {
+      const modo = btn.getAttribute("data-dir-tab") || "gestion";
+      if (modo === "gestion") idEdicion = "";
+      activarModo(modo);
+    });
   });
 
-  sincronizarVistaListaDirecciones(root);
+  function leerModeloDesdeFormulario() {
+    const dirInp = form.querySelector("#dir-direccion");
+    const barrioInp = form.querySelector("#dir-barrio");
+    const descInp = form.querySelector("#dir-desc-residencia");
+    const deptoSel = form.querySelector("#dir-depto");
+    const ciudadSel = form.querySelector("#dir-ciudad");
+    const celRec = form.querySelector("#dir-rec-celular");
+    const predCheck = form.querySelector("[data-dir-check-predeterminada]");
+    const nom = form.querySelector("#dir-rec-nombre");
+    const ape = form.querySelector("#dir-rec-apellido");
+    const td = form.querySelector("#dir-rec-tipo-doc");
+    const nd = form.querySelector("#dir-rec-num-doc");
+    return {
+      id: idEdicion || nuevaIdDireccion(),
+      direccion: (dirInp?.value || "").trim(),
+      barrio: (barrioInp?.value || "").trim(),
+      desc: (descInp?.value || "").trim(),
+      deptoValue: deptoSel?.value || "",
+      ciudadValue: ciudadSel?.value || "",
+      deptoTexto: textoOpcionSelect(deptoSel),
+      ciudadTexto: textoOpcionSelect(ciudadSel),
+      cel: (celRec?.value || "").trim(),
+      predeterminada: !!(predCheck && predCheck.checked),
+      receptor: {
+        nombre: (nom?.value || "").trim(),
+        apellidos: (ape?.value || "").trim(),
+        tipoDoc: td?.value || "",
+        numDoc: (nd?.value || "").trim(),
+        cel: (celRec?.value || "").trim(),
+      },
+    };
+  }
 
-  const form = root.querySelector("[data-form-direccion]");
-  const lista = root.querySelector("[data-dir-lista]");
+  function pintarListaDesdeAlmacen() {
+    if (!lista) return;
+    const arr = st.obtenerDirecciones(email);
+    lista.innerHTML = "";
+    arr.forEach((m) => {
+      const li = document.createElement("li");
+      li.className = "cuenta-dir-v2-stack__li";
+      li.innerHTML = htmlTarjetaDireccionDesdeModelo(m);
+      lista.appendChild(li);
+    });
+    sincronizarVistaListaDirecciones(root);
+  }
+
+  pintarListaDesdeAlmacen();
 
   if (form && lista) {
     form.addEventListener("submit", (e) => {
@@ -221,61 +426,21 @@ function configurarPaginaDirecciones() {
         form.reportValidity();
         return;
       }
-
-      const dirInp = form.querySelector("#dir-direccion");
-      const barrioInp = form.querySelector("#dir-barrio");
-      const descInp = form.querySelector("#dir-desc-residencia");
-      const deptoSel = form.querySelector("#dir-depto");
-      const ciudadSel = form.querySelector("#dir-ciudad");
-      const celRec = form.querySelector("#dir-rec-celular");
-      const predCheck = form.querySelector("[data-dir-check-predeterminada]");
-
-      const direccion = (dirInp?.value || "").trim();
-      const barrioTxt = (barrioInp?.value || "").trim();
-      const depto = textoOpcionSelect(deptoSel);
-      const ciudad = textoOpcionSelect(ciudadSel);
-      const descTxt = (descInp?.value || "").trim();
-      const cel = (celRec?.value || "").trim();
-      const quierePred = predCheck && predCheck.checked;
-
-      if (quierePred) quitarPredeterminadaDeTodasLasTarjetas(lista);
-
-      const tituloTarjeta = barrioTxt || ciudad || "Dirección";
-      const linea1 = escaparTextoHtml(
-        `${direccion}${barrioTxt ? ` · ${barrioTxt}` : ""}`
-      );
-      const linea2 = escaparTextoHtml(`${ciudad}${depto ? `, ${depto}` : ""} — Colombia`);
-      const tituloEsc = escaparTextoHtml(tituloTarjeta);
-      const telEsc = celularDireccionParaLista(cel);
-      const telBloque = telEsc
-        ? `<p class="cuenta-dir-fila__tel"><i class="fa-solid fa-phone" aria-hidden="true"></i> ${telEsc}</p>`
-        : `<p class="cuenta-dir-fila__tel cuenta-dir-fila__tel--muted"><i class="fa-solid fa-phone" aria-hidden="true"></i> Sin celular</p>`;
-      const descBloque = descTxt
-        ? `<p class="cuenta-dir-fila__linea cuenta-dir-fila__linea--nota">${escaparTextoHtml(descTxt)}</p>`
-        : "";
-
-      const chipHtml = quierePred ? `<span class="cuenta-dir-fila__chip">Principal</span>` : "";
-
-      const li = document.createElement("li");
-      li.className = "cuenta-dir-v2-stack__li";
-      li.innerHTML = [
-        `<article class="cuenta-dir-fila" data-dir-card${quierePred ? " data-dir-predeterminada" : ""}>`,
-        `<div class="cuenta-dir-fila__icono" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></div>`,
-        `<div class="cuenta-dir-fila__body">`,
-        `<div class="cuenta-dir-fila__row1"><h3 class="cuenta-dir-fila__nombre">${tituloEsc}</h3>${chipHtml}</div>`,
-        `<p class="cuenta-dir-fila__linea">${linea1}</p><p class="cuenta-dir-fila__linea">${linea2}</p>`,
-        `${descBloque}${telBloque}</div>`,
-        `<div class="cuenta-dir-fila__tools">`,
-        `<button type="button" class="cuenta-dir-fila__btn" data-dir-editar><i class="fa-solid fa-pen" aria-hidden="true"></i><span class="visually-hidden"> Editar</span></button>`,
-        `<button type="button" class="cuenta-dir-fila__btn cuenta-dir-fila__btn--quitar" data-dir-eliminar><i class="fa-solid fa-trash" aria-hidden="true"></i><span class="visually-hidden"> Eliminar</span></button>`,
-        `</div></article>`,
-      ].join("");
-
-      lista.appendChild(li);
+      const modelo = leerModeloDesdeFormulario();
+      let arr = st.obtenerDirecciones(email);
+      if (modelo.predeterminada) {
+        arr = arr.map((x) => Object.assign({}, x, { predeterminada: false }));
+      }
+      const ix = arr.findIndex((x) => x.id === modelo.id);
+      if (ix >= 0) arr[ix] = modelo;
+      else arr.push(modelo);
+      st.guardarDirecciones(email, arr);
+      idEdicion = "";
       form.reset();
+      const predCheck = form.querySelector("[data-dir-check-predeterminada]");
       if (predCheck) predCheck.checked = false;
       rellenarReceptorDireccionDesdePerfil(root);
-      sincronizarVistaListaDirecciones(root);
+      pintarListaDesdeAlmacen();
       activarModo("gestion");
     });
   }
@@ -284,40 +449,150 @@ function configurarPaginaDirecciones() {
     lista.addEventListener("click", (e) => {
       const editar = e.target.closest("[data-dir-editar]");
       const eliminar = e.target.closest("[data-dir-eliminar]");
-      if (editar) {
-        window.alert("Demo: abrirías el formulario con esta dirección cargada.");
+      const card = (editar || eliminar)?.closest("[data-dir-card]");
+      if (!card) return;
+      const id = card.getAttribute("data-dir-id");
+      if (eliminar) {
+        if (!window.confirm("¿Eliminar esta dirección?")) return;
+        const arr = st.obtenerDirecciones(email).filter((x) => x.id !== id);
+        st.guardarDirecciones(email, arr);
+        pintarListaDesdeAlmacen();
         return;
       }
-      if (eliminar) {
-        const card = eliminar.closest("[data-dir-card]");
-        if (!card) return;
-        if (window.confirm("¿Quitar esta dirección de la lista? (demo)")) {
-          card.closest(".cuenta-dir-v2-stack__li")?.remove();
-          sincronizarVistaListaDirecciones(root);
-        }
+      if (editar) {
+        const m = st.obtenerDirecciones(email).find((x) => x.id === id);
+        if (!m) return;
+        idEdicion = m.id;
+        const dirInp = form.querySelector("#dir-direccion");
+        const barrioInp = form.querySelector("#dir-barrio");
+        const descInp = form.querySelector("#dir-desc-residencia");
+        const deptoSel = form.querySelector("#dir-depto");
+        const ciudadSel = form.querySelector("#dir-ciudad");
+        const celRec = form.querySelector("#dir-rec-celular");
+        const predCheck = form.querySelector("[data-dir-check-predeterminada]");
+        if (dirInp) dirInp.value = m.direccion;
+        if (barrioInp) barrioInp.value = m.barrio;
+        if (descInp) descInp.value = m.desc;
+        if (deptoSel) deptoSel.value = m.deptoValue || "";
+        if (ciudadSel) ciudadSel.value = m.ciudadValue || "";
+        if (celRec) celRec.value = m.cel;
+        if (predCheck) predCheck.checked = !!m.predeterminada;
+        const r = m.receptor || {};
+        const nom = form.querySelector("#dir-rec-nombre");
+        const ape = form.querySelector("#dir-rec-apellido");
+        const td = form.querySelector("#dir-rec-tipo-doc");
+        const nd = form.querySelector("#dir-rec-num-doc");
+        if (nom) nom.value = r.nombre || "";
+        if (ape) ape.value = r.apellidos || "";
+        if (td) td.value = r.tipoDoc || "cc";
+        if (nd) nd.value = r.numDoc || "";
+        activarModo("alta");
       }
     });
   }
 }
 
+/** Iconos de cada etapa del seguimiento (misma secuencia que el HTML original). */
+const PEDIDO_TRACK_ICONOS = ["fa-check", "fa-box", "fa-truck-ramp-box", "fa-truck-fast", "fa-house-chimney"];
+
 /**
- * `cuenta-pedidos.html`: filtra ítems por `data-pedido-estado` (todos / en curso / entregados).
- * Actualiza textos `[data-pedidos-visibles]`, `[data-pedidos-total]`, estado vacío y `aria-selected` en los botones de filtro.
+ * Construye el HTML de la línea de tiempo según la etapa simulada (cada 5 h avanza un paso).
+ */
+function htmlPedidoTrack(creadoEn, idPedido) {
+  const st = storeNovaTech();
+  const pasoActual = st ? st.etapaActualPedido(creadoEn) : 0;
+  const labels = st ? st.ETIQUETAS_ETAPA : ["Confirmado", "En preparación", "Despachado", "En reparto", "Entregado"];
+  let html = `<ol class="pedido-track" aria-label="Etapas del pedido ${escaparTextoHtml(idPedido)}">`;
+  for (let i = 0; i < 5; i += 1) {
+    const icono = PEDIDO_TRACK_ICONOS[i] || "fa-circle";
+    let cls = "pedido-track__paso";
+    if (pasoActual >= 4) cls += " pedido-track__paso--hecho";
+    else if (i < pasoActual) cls += " pedido-track__paso--hecho";
+    else if (i === pasoActual) cls += " pedido-track__paso--actual";
+    html += `<li class="${cls}"><span class="pedido-track__icon" aria-hidden="true"><i class="fa-solid ${icono}"></i></span><span class="pedido-track__txt">${escaparTextoHtml(labels[i] || "")}</span></li>`;
+  }
+  html += "</ol>";
+  return html;
+}
+
+function claseBadgePedido(pasoActual, entregado) {
+  if (entregado) return "pedido-card__badge pedido-card__badge--ok";
+  if (pasoActual >= 3) return "pedido-card__badge pedido-card__badge--reparto";
+  if (pasoActual >= 1) return "pedido-card__badge pedido-card__badge--prep";
+  return "pedido-card__badge";
+}
+
+/**
+ * `cuenta-pedidos.html`: lista desde localStorage del usuario; estado avanza cada 5 h hasta “Entregado”.
  */
 function configurarPaginaPedidos() {
   const root = document.querySelector("[data-pagina-pedidos]");
   if (!root) return;
+  const st = storeNovaTech();
+  if (!st || !st.estaAutenticado()) return;
+  const email = st.emailSesion();
+  const ul = root.querySelector("[data-pedidos-lista]");
+  if (!ul) return;
 
-  const items = root.querySelectorAll("[data-pedido-item]");
-  const total = items.length;
+  const pedidos = st.obtenerPedidos(email);
+  ul.innerHTML = "";
+  pedidos.forEach((ped) => {
+    const paso = st.etapaActualPedido(ped.creadoEn);
+    const entregado = st.pedidoEsEntregado(ped);
+    const estadoFiltro = entregado ? "entregado" : "activo";
+    const labels = st.ETIQUETAS_ETAPA;
+    const badgeTxt = entregado ? "Entregado" : labels[paso] || "En proceso";
+    const fecha = new Date(ped.creadoEn);
+    const fechaIso = fecha.toISOString().slice(0, 10);
+    const fechaTxt = fecha.toLocaleDateString("es-CO", { day: "numeric", month: "short", year: "numeric" });
+
+    const li = document.createElement("li");
+    li.className = "pedidos-lista__li";
+    li.setAttribute("data-pedido-item", "");
+    li.setAttribute("data-pedido-estado", estadoFiltro);
+
+    const prodsHtml = (ped.items || [])
+      .map((it) => {
+        const href = `./producto-detalle.html?p=${encodeURIComponent(it.slug)}${it.colorId ? `&c=${encodeURIComponent(it.colorId)}` : ""}`;
+        const titEsc = escaparTextoHtml(it.titulo || it.slug);
+        const imgEsc = escaparTextoHtml(it.imagen || "");
+        return `<li class="pedido-prod">
+          <a class="pedido-prod__enlace" href="${href}">
+            <span class="pedido-prod__thumb"><img src="${imgEsc}" alt="" width="64" height="64" loading="lazy" decoding="async" /></span>
+            <span class="pedido-prod__info"><span class="pedido-prod__nombre">${titEsc}</span><span class="pedido-prod__qty">× ${Number(it.qty) || 0}</span></span>
+          </a>
+        </li>`;
+      })
+      .join("");
+
+    li.innerHTML = `
+      <article class="pedido-card">
+        <header class="pedido-card__cab">
+          <div class="pedido-card__ids">
+            <span class="pedido-card__num">${escaparTextoHtml(ped.id || "")}</span>
+            <time class="pedido-card__fecha" datetime="${fechaIso}">${escaparTextoHtml(fechaTxt)}</time>
+          </div>
+          <span class="${claseBadgePedido(paso, entregado)}">${escaparTextoHtml(badgeTxt)}</span>
+          <p class="pedido-card__total" aria-label="Total">${escaparTextoHtml(formatoPrecioCOPesos(ped.total || 0))}</p>
+        </header>
+        <ul class="pedido-card__productos">${prodsHtml}</ul>
+        <p class="pedido-card__track-leyenda">Seguimiento del envío</p>
+        ${htmlPedidoTrack(ped.creadoEn, ped.id)}
+      </article>`;
+    ul.appendChild(li);
+  });
+
+  const items = () => root.querySelectorAll("[data-pedido-item]");
   const outVisibles = root.querySelector("[data-pedidos-visibles]");
   const outTotal = root.querySelector("[data-pedidos-total]");
   const vacio = root.querySelector("[data-pedidos-vacio]");
   const botones = root.querySelectorAll("[data-pedido-filtro]");
 
   function aplicarFiltro(valor) {
+    const nodes = items();
     let visibles = 0;
-    items.forEach((li) => {
+    const total = nodes.length;
+    nodes.forEach((li) => {
       const estado = li.getAttribute("data-pedido-estado");
       const mostrar = valor === "todos" || valor === estado;
       li.hidden = !mostrar;
@@ -471,8 +746,9 @@ function configurarCarrusel() {
   }
 
   /*Primer Carrusel*/
-  botonAnterior.addEventListener("click", () => irA(indice - 1));
-  botonSiguiente.addEventListener("click", () => irA(indice + 1));
+  botonAnterior.addEventListener("click", () => irA(indice - 1)); /*+1*/
+  botonSiguiente.addEventListener("click", () => irA(indice + 1)); /*-1*/
+  
 
   puntos.forEach((p) => {
     p.addEventListener("click", () => {
@@ -530,7 +806,13 @@ function construirCarruselProductosDestacados() {
       imgLoading: "eager",
       fetchPriorityHigh: index < 4,
     });
+    art.dataset.catalogoSlug = slug;
+    if (typeof p.promoDescuentoPct === "number" && p.promoDescuentoPct > 0) {
+      art.dataset.promoDescuento = String(p.promoDescuentoPct);
+    }
+    if (p.promo2x1 === true) art.dataset.promo2x1 = "1";
     finalizarTarjetaProductoDom(art, urlsFoto, p.titulo, p.stock !== false);
+    anadirEtiquetaPromocionATarjeta(art, p);
     pista.appendChild(art);
   });
 }
@@ -639,8 +921,8 @@ function configurarCarruselProductos() {
   }
 
   /*Segundo Carrusel*/
-  btnAnt.addEventListener("click", () => irRelativo(-1));
-  btnSig.addEventListener("click", () => irRelativo(1));
+  btnAnt.addEventListener("click", () => irRelativo(- 1)); /*+1*/
+  btnSig.addEventListener("click", () => irRelativo(+ 1)); /*-1*/
 
   const ro = new ResizeObserver(() => aplicar());
   ro.observe(marco);
@@ -649,7 +931,7 @@ function configurarCarruselProductos() {
 }
 
 /**
- * Registro: valida coincidencia de contraseñas con `setCustomValidity`. Si el formulario es válido, guarda sesión demo y redirige a editar perfil.
+ * Registro: valida contraseñas; guarda usuario en localStorage sin duplicar correos; inicia sesión y va al inicio.
  */
 function configurarValidacionRegistro() {
   const form = document.getElementById("formulario-registro");
@@ -674,12 +956,27 @@ function configurarValidacionRegistro() {
       return;
     }
     e.preventDefault();
+    const st = storeNovaTech();
+    if (!st) {
+      window.alert("Error: no se cargó novatech-store.js");
+      return;
+    }
     const nombre = document.getElementById("registro-nombre")?.value?.trim() || "";
     const correo = document.getElementById("registro-correo")?.value?.trim() || "";
-    sessionStorage.setItem(NOVATECH_SESION_KEY, NOVATECH_SESION_VALOR);
-    if (nombre) sessionStorage.setItem("novatechNombre", nombre);
-    if (correo) sessionStorage.setItem("novatechCorreo", correo);
-    window.location.href = "./editar-perfil.html";
+    const reg = st.registrarUsuario(nombre, correo, clave.value);
+    if (!reg.ok) {
+      window.alert(reg.mensaje || "No se pudo registrar.");
+      return;
+    }
+    const login = st.iniciarSesion(correo, clave.value);
+    if (!login.ok) {
+      window.alert("Cuenta creada. Inicia sesión con tu correo y contraseña.");
+      window.location.href = "./iniciar-sesion.html";
+      return;
+    }
+    pintarMenuCuentaSegunSesion();
+    aplicarBadgeCarritoGlobal();
+    window.location.href = "./index.html";
   });
 }
 
@@ -976,6 +1273,133 @@ function escaparTextoHtml(s) {
     .replace(/"/g, "&quot;");
 }
 
+/** Lee reglas de promoción desde la ficha del catálogo (catalogo-fichas.js). */
+function metaPromocionCatalogo(producto) {
+  if (!producto) return { tipo: "ninguna" };
+  if (producto.promo2x1 === true) return { tipo: "2x1" };
+  if (typeof producto.promoDescuentoPct === "number" && producto.promoDescuentoPct > 0) {
+    return { tipo: "porcentaje", valor: producto.promoDescuentoPct };
+  }
+  return { tipo: "ninguna" };
+}
+
+/** Inserta bajo el precio una etiqueta “2x1” o “-20%” en tarjetas del catálogo, inicio o relacionados. */
+function anadirEtiquetaPromocionATarjeta(article, producto) {
+  if (!article || !producto) return;
+  article.querySelectorAll(".tarjeta-producto__promo-badge").forEach((el) => el.remove());
+  const meta = metaPromocionCatalogo(producto);
+  if (meta.tipo === "ninguna") return;
+  const p = document.createElement("p");
+  const es2 = meta.tipo === "2x1";
+  p.className = "tarjeta-producto__promo-badge" + (es2 ? " tarjeta-producto__promo-badge--2x1" : "");
+  p.textContent = es2 ? "2x1" : `-${meta.valor}%`;
+  const ref = article.querySelector(".tarjeta-producto__precio");
+  if (ref && ref.parentNode) ref.insertAdjacentElement("afterend", p);
+  else article.appendChild(p);
+}
+
+/**
+ * Calcula importes de una línea del carrito según cantidad y promoción del producto.
+ * @returns {{ bruto: number, neto: number, etiqueta: string }}
+ */
+function montoLineaCarritoPromo(linea, producto) {
+  const qty = Math.max(1, Math.min(99, Number.parseInt(String(linea.qty), 10) || 1));
+  const unit = Math.max(0, Math.round(Number(linea.precioUnit) || 0));
+  const bruto = unit * qty;
+  const meta = metaPromocionCatalogo(producto);
+  if (meta.tipo === "2x1") {
+    const cobrar = Math.ceil(qty / 2) * unit;
+    return { bruto, neto: cobrar, etiqueta: "2x1" };
+  }
+  if (meta.tipo === "porcentaje") {
+    const neto = Math.round(bruto * (1 - meta.valor / 100));
+    return { bruto, neto, etiqueta: `${meta.valor}%` };
+  }
+  return { bruto, neto: bruto, etiqueta: "" };
+}
+
+function nuevaLineaCarritoId() {
+  return typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `ln-${Date.now()}`;
+}
+
+/** Arma una línea de carrito a partir de una tarjeta del catálogo o destacados (dataset + enlace ?c=). */
+function construirLineaCarritoDesdeTarjeta(article, catalogo) {
+  const slug = article.dataset.catalogoSlug;
+  if (!slug || !catalogo || !catalogo[slug]) return null;
+  const p = catalogo[slug];
+  if (p.stock === false) {
+    window.alert("Este producto no tiene stock disponible.");
+    return null;
+  }
+  let colorId = article.dataset.colorId || "";
+  const link = article.querySelector("a.tarjeta-producto__enlace-ficha");
+  if (link && link.href) {
+    try {
+      const u = new URL(link.href, window.location.href);
+      const c = u.searchParams.get("c");
+      if (c) colorId = c;
+    } catch (_) {
+      /* file:// u otros esquemas */
+    }
+  }
+  const alms = p.almacenamiento || [];
+  const storageId = alms[0] ? alms[0].id : "";
+  const precioUnit = precioNumericoPorAlmacenId(p, storageId);
+  const cols = p.colores || [];
+  const col = colorId ? cols.find((c) => c.id === colorId) : cols[0];
+  const imagen = col && col.imagen ? col.imagen : p.imagenDefault;
+  const colorEtiqueta = col && col.etiqueta ? col.etiqueta : "—";
+  return {
+    id: nuevaLineaCarritoId(),
+    slug,
+    titulo: p.titulo,
+    imagen,
+    colorId: col ? col.id : "",
+    colorEtiqueta,
+    storageId,
+    precioUnit,
+    qty: 1,
+  };
+}
+
+/** Inserta o suma cantidades en el carrito del usuario logueado o del invitado (sessionStorage). */
+function anadirLineaAlCarritoStore(linea) {
+  const st = storeNovaTech();
+  if (!st) {
+    window.alert("No se encontró el módulo de almacenamiento.");
+    return;
+  }
+  const email = st.estaAutenticado() ? st.emailSesion() : "";
+  const arr = st.obtenerCarrito(email);
+  const clave = (l) => [l.slug, l.colorId || "", l.storageId || ""].join("|");
+  const k = clave(linea);
+  const ix = arr.findIndex((l) => clave(l) === k);
+  if (ix >= 0) {
+    arr[ix].qty = Math.min(99, (Number(arr[ix].qty) || 0) + (Number(linea.qty) || 1));
+  } else {
+    arr.push(linea);
+  }
+  st.guardarCarrito(email, arr);
+  aplicarBadgeCarritoGlobal();
+  window.alert("Producto añadido al carrito.");
+}
+
+/** Clic en “Añadir al carrito” de tarjetas generadas en catálogo, inicio o relacionados. */
+function configurarAnadirCarritoDesdeTarjetas() {
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".tarjeta-producto .boton--carrito");
+    if (!btn || btn.disabled || btn.getAttribute("aria-disabled") === "true") return;
+    const art = btn.closest(".tarjeta-producto");
+    if (!art || !art.dataset.catalogoSlug) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const cat = catalogoNovaTech();
+    if (!cat) return;
+    const linea = construirLineaCarritoDesdeTarjeta(art, cat);
+    if (linea) anadirLineaAlCarritoStore(linea);
+  });
+}
+
 /** Une swatches visualmente parecidos en una sola opción del filtro. */
 function grupoFiltroVisualPorSwatch(swatch) {
   const s = String(swatch || "gris").toLowerCase();
@@ -1168,7 +1592,13 @@ function construirTarjetasCatalogoDesdeFichas(grid) {
         precioEsc: escaparTextoHtml(etiquetaPrecioListadoProducto(p)),
         valoracion: p.valoracion,
       });
+      art.dataset.catalogoSlug = slug;
+      if (typeof p.promoDescuentoPct === "number" && p.promoDescuentoPct > 0) {
+        art.dataset.promoDescuento = String(p.promoDescuentoPct);
+      }
+      if (p.promo2x1 === true) art.dataset.promo2x1 = "1";
       finalizarTarjetaProductoDom(art, urlsFoto, tituloMostrar, p.stock !== false);
+      anadirEtiquetaPromocionATarjeta(art, p);
       grid.appendChild(art);
     });
   });
@@ -1461,9 +1891,15 @@ function configurarCatalogoProductos() {
     }
   }
 
-  function tierPromo(el) {
-    const n = Number.parseInt(el.dataset.promo, 10);
-    return Number.isFinite(n) && n > 0 ? n : 0;
+  /**
+   * Puntuación para ordenar por “Promociones”: primero 2x1, luego mayor % de descuento, luego campo `promo` del dato.
+   * Así en el catálogo quedan arriba los ítems con oferta aunque no tengan `promo` numérico en la ficha.
+   */
+  function puntuacionPromoTarjeta(el) {
+    const x2 = el.dataset.promo2x1 === "1" ? 1 : 0;
+    const pct = Number.parseInt(el.dataset.promoDescuento, 10) || 0;
+    const tier = Number.parseInt(el.dataset.promo, 10) || 0;
+    return x2 * 1_000_000 + pct * 1_000 + tier;
   }
 
   function nombreParaOrden(el) {
@@ -1487,7 +1923,7 @@ function configurarCatalogoProductos() {
         return nombreParaOrden(a).localeCompare(nombreParaOrden(b), "es");
       }
       if (key === "promociones") {
-        const d = tierPromo(b) - tierPromo(a);
+        const d = puntuacionPromoTarjeta(b) - puntuacionPromoTarjeta(a);
         if (d !== 0) return d;
         const v = Number(b.dataset.ventas || 0) - Number(a.dataset.ventas || 0);
         if (v !== 0) return v;
@@ -1681,6 +2117,18 @@ function configurarCatalogoProductos() {
     }
   }
 
+  /* p. ej. index “COMPRA AHORA” → productos.html?orden=promociones */
+  const ordenUrl = paramsInicio.get("orden");
+  const ordenesPermitidos = new Set(["ventas", "promociones", "precio-asc", "precio-desc", "nombre"]);
+  if (ordenUrl) {
+    const o = String(ordenUrl).toLowerCase().trim();
+    if (ordenesPermitidos.has(o)) {
+      ordenSelects.forEach((sel) => {
+        sel.value = o;
+      });
+    }
+  }
+
   sincronizarRangoVisual();
   actualizarClasePrecioPanel();
   aplicarVista();
@@ -1771,12 +2219,43 @@ function configurarFichaProducto() {
   const cantidadInp = root.querySelector("[data-ficha-cantidad]");
   const btnAgregar = root.querySelector("[data-ficha-agregar-carrito]");
 
+  /**
+   * Precio según almacenamiento; si hay % en catálogo muestra lista + precio promo.
+   * Si hay 2x1, añade una línea aclaratoria bajo el precio (el cálculo exacto es en el carrito).
+   */
+  function sincronizarPrecioYPromoFicha() {
+    const almList = producto.almacenamiento || [];
+    const r = root.querySelector('input[name="ficha-storage"]:checked');
+    const idAlm = r && r.value ? r.value : almList[0] ? almList[0].id : "";
+    const base = precioNumericoPorAlmacenId(producto, idAlm);
+    const meta = metaPromocionCatalogo(producto);
+    if (!precio) return;
+    root.querySelectorAll("[data-ficha-promo-linea]").forEach((el) => el.remove());
+    if (meta.tipo === "porcentaje") {
+      const neto = Math.round(base * (1 - meta.valor / 100));
+      const tLista = escaparTextoHtml(formatoPrecioCOPesos(base));
+      const tNeto = escaparTextoHtml(formatoPrecioCOPesos(neto));
+      precio.innerHTML = `<span class="ficha-precio__antes">${tLista}</span><span class="ficha-precio__ahora">${tNeto}</span>`;
+      precio.setAttribute(
+        "aria-label",
+        `Precio de lista ${formatoPrecioCOPesos(base)}, con ${meta.valor} por ciento de descuento queda en ${formatoPrecioCOPesos(neto)}`
+      );
+    } else {
+      precio.textContent = formatoPrecioCOPesos(base);
+      precio.removeAttribute("aria-label");
+    }
+    if (meta.tipo === "2x1") {
+      const pEl = document.createElement("p");
+      pEl.setAttribute("data-ficha-promo-linea", "");
+      pEl.className = "ficha-producto__promo-linea ficha-producto__promo-linea--2x1";
+      pEl.textContent = "2x1 en carrito: en cada par de unidades iguales (misma variante) pagas solo una.";
+      precio.insertAdjacentElement("afterend", pEl);
+    }
+  }
+
   // Cada radio “almacenamiento” puede sumar precio (adicionalPrecio en datos enriquecidos)
   function actualizarPrecioSegunAlmacenamiento() {
-    const r = root.querySelector('input[name="ficha-storage"]:checked');
-    const idAlm = r && r.value ? r.value : producto.almacenamiento && producto.almacenamiento[0] ? producto.almacenamiento[0].id : "";
-    const n = precioNumericoPorAlmacenId(producto, idAlm);
-    if (precio) precio.textContent = formatoPrecioCOPesos(n);
+    sincronizarPrecioYPromoFicha();
   }
 
   // stock === false en datos → mensaje “agotado” y botón desactivado
@@ -1844,7 +2323,7 @@ function configurarFichaProducto() {
     });
     actualizarPrecioSegunAlmacenamiento();
   } else if (precio) {
-    precio.textContent = formatoPrecioCOPesos(precioNumericoCatalogo(producto));
+    sincronizarPrecioYPromoFicha();
   }
 
   aplicarEstadoStockFicha();
@@ -1914,6 +2393,46 @@ function configurarFichaProducto() {
     sig.addEventListener("click", () => pista.scrollBy({ left: paso(), behavior: "smooth" }));
   }
 
+  /* Botón ficha: arma la línea con color/almacenamiento/cantidad y la guarda en el carrito del usuario o invitado. */
+  if (btnAgregar) {
+    btnAgregar.addEventListener("click", () => {
+      const st = storeNovaTech();
+      if (!st) {
+        window.alert("No se encontró el módulo de almacenamiento.");
+        return;
+      }
+      if (producto.stock === false) return;
+      const qty = Math.max(1, Math.min(99, Number(cantidadInp && cantidadInp.value) || 1));
+      const colorRadio = root.querySelector('input[name="ficha-color"]:checked');
+      const colorId =
+        colorRadio && colorRadio.value
+          ? colorRadio.value
+          : colores.length
+          ? colores[0].id
+          : "";
+      const col = colores.length ? colores.find((c) => c.id === colorId) || colores[0] : null;
+      const sto = root.querySelector('input[name="ficha-storage"]:checked');
+      const storageId = sto
+        ? sto.value
+        : producto.almacenamiento && producto.almacenamiento[0]
+        ? producto.almacenamiento[0].id
+        : "";
+      const precioUnit = precioNumericoPorAlmacenId(producto, storageId);
+      const imagen = col && col.imagen ? col.imagen : producto.imagenDefault;
+      anadirLineaAlCarritoStore({
+        id: nuevaLineaCarritoId(),
+        slug: idParam,
+        titulo: producto.titulo,
+        imagen,
+        colorId: col ? col.id : "",
+        colorEtiqueta: col ? col.etiqueta : "—",
+        storageId,
+        precioUnit,
+        qty,
+      });
+    });
+  }
+
   const relGrid = root.querySelector("[data-ficha-relacionados-grid]");
   const relSec = root.querySelector("[data-ficha-relacionados]");
   /* Relacionados: misma categoría primero, luego el resto; máximo 6; mini-tarjetas compactas */
@@ -1945,8 +2464,14 @@ function configurarFichaProducto() {
         ariaEstrellas: "Valoración",
         imgLoading: "eager",
       });
+      art.dataset.catalogoSlug = kid;
+      if (typeof p.promoDescuentoPct === "number" && p.promoDescuentoPct > 0) {
+        art.dataset.promoDescuento = String(p.promoDescuentoPct);
+      }
+      if (p.promo2x1 === true) art.dataset.promo2x1 = "1";
       relGrid.appendChild(art);
       finalizarTarjetaProductoDom(art, urlsFoto, p.titulo, p.stock !== false);
+      anadirEtiquetaPromocionATarjeta(art, p);
     });
   } else if (relSec) {
     relSec.hidden = false;
@@ -2050,83 +2575,168 @@ function sanitizarColoresImagenesDuplicadasEnCatalogo() {
 }
 
 /**
- * carrito.html — tabla estática en HTML; este JS solo hace matemáticas y UI reactiva.
- *
- * precioUnit viene en data-precio-unit de cada fila (lo puso a mano el HTML o una plantilla).
- * No hay persistencia: al recargar la página el carrito vuelve al estado del HTML.
+ * carrito.html — carrito persistido (localStorage por usuario o sessionStorage invitado),
+ * promociones desde el catálogo, modal de pago y registro del pedido.
  */
 function configurarCarritoPagina() {
   const root = document.querySelector("[data-carrito]");
   if (!root) return;
+  const st = storeNovaTech();
+  if (!st) return;
 
-  const tbody = root.querySelector("[data-carrito-cuerpo]"); // <tr> con data-carrito-fila
+  const tbody = root.querySelector("[data-carrito-cuerpo]");
   const wrapTabla = root.querySelector("[data-carrito-tabla-wrap]");
   const vacioMsg = root.querySelector("[data-carrito-vacio]");
   const subResumen = root.querySelector("[data-carrito-subtotal-resumen]");
   const totalResumen = root.querySelector("[data-carrito-total-resumen]");
+  const envioResumen = root.querySelector("[data-carrito-envio-resumen]");
+  const filaBruto = root.querySelector("[data-carrito-fila-bruto]");
+  const filaDesc = root.querySelector("[data-carrito-fila-descuento]");
+  const subBruto = root.querySelector("[data-carrito-subtotal-bruto]");
+  const ddDesc = root.querySelector("[data-carrito-descuentos]");
   const btnVaciar = root.querySelector("[data-carrito-vaciar]");
   const btnPagar = root.querySelector("[data-carrito-pagar]");
   const selTodos = root.querySelector("[data-carrito-seleccionar-todos]");
+  const dlg = document.querySelector("[data-carrito-dialog-pago]");
+  const btnDlgCancel = document.querySelector("[data-carrito-pago-cancelar]");
+  const btnDlgOk = document.querySelector("[data-carrito-pago-confirmar]");
 
-  function filas() {
+  const email = st.estaAutenticado() ? st.emailSesion() : "";
+
+  function leerCantidadInput(inp) {
+    return Math.max(1, Math.min(99, Number.parseInt(String(inp.value), 10) || 1));
+  }
+
+  function filasDom() {
     return tbody ? Array.from(tbody.querySelectorAll("[data-carrito-fila]")) : [];
   }
 
-  function leerCantidadInput(inp) {
-    return Math.max(1, Math.min(99, Number.parseInt(String(inp.value), 10) || 1)); // evita 0 o números absurdos
-  }
-
-  // El número en la burbuja del header debe coincidir con la cantidad de filas (en esta demo)
-  function actualizarBadgeCabecera(n) {
-    const t = String(n);
-    document.querySelectorAll("[data-carrito-badge-header]").forEach((el) => {
-      el.textContent = t;
+  function leerLineasDesdeDom() {
+    const cat = catalogoNovaTech();
+    const arr = [];
+    filasDom().forEach((tr) => {
+      const id = tr.dataset.lineaId;
+      const inp = tr.querySelector("[data-carrito-qty]");
+      const qty = inp ? leerCantidadInput(inp) : 1;
+      const slug = tr.dataset.slug || "";
+      const p = cat && cat[slug];
+      const linea = {
+        id,
+        slug,
+        titulo: tr.dataset.titulo || slug,
+        imagen: tr.dataset.imagen || "",
+        colorId: tr.dataset.colorId || "",
+        colorEtiqueta: tr.dataset.colorEtiqueta || "—",
+        storageId: tr.dataset.storageId || "",
+        precioUnit: Number(tr.dataset.precioUnit) || 0,
+        qty,
+      };
+      arr.push(linea);
     });
-    document.querySelectorAll('a.accion--con-badge[href*="carrito"]').forEach((a) => {
-      const label =
-        n === 0 ? "Mi carrito" : n === 1 ? "Mi carrito, 1 producto" : `Mi carrito, ${n} productos`;
-      a.setAttribute("aria-label", label);
+    return arr;
+  }
+
+  function guardarDesdeDomYPintar() {
+    st.guardarCarrito(email, leerLineasDesdeDom());
+    pintarTablaDesdeStore();
+  }
+
+  function pintarTablaDesdeStore() {
+    const cat = catalogoNovaTech();
+    let lineas = st.obtenerCarrito(email);
+    let idsNormalizados = false;
+    lineas = lineas.map((l) => {
+      if (!l.id) {
+        idsNormalizados = true;
+        return Object.assign({}, l, { id: nuevaLineaCarritoId() });
+      }
+      return l;
     });
-  }
+    if (idsNormalizados) st.guardarCarrito(email, lineas);
+    if (!tbody) return;
+    tbody.innerHTML = "";
+    lineas.forEach((linea) => {
+      const p = cat && cat[linea.slug];
+      const qty = Math.max(1, Math.min(99, Number.parseInt(String(linea.qty), 10) || 1));
+      const unit = Math.round(Number(linea.precioUnit) || 0);
+      const montos = montoLineaCarritoPromo(Object.assign({}, linea, { qty }), p);
+      const unitNeto = qty > 0 ? Math.round(montos.neto / qty) : unit;
+      const hayPromo = montos.bruto !== montos.neto;
+      const precioHtml = hayPromo
+        ? `<div class="carrito-tabla__precio-wrap"><span class="carrito-tabla__precio-original">${formatoPrecioCOPesos(unit)}</span><span class="carrito-tabla__precio-promo">${formatoPrecioCOPesos(unitNeto)}</span>${
+            montos.etiqueta
+              ? `<span class="carrito-tabla__promo-chip" aria-label="Promoción">${escaparTextoHtml(montos.etiqueta)}</span>`
+              : ""
+          }</div>`
+        : formatoPrecioCOPesos(unit);
 
-  function actualizarFila(fila) {
-    const unit = Number(fila.dataset.precioUnit) || 0; // COP por unidad (atributo data-precio-unit en el <tr>)
-    const inp = fila.querySelector("[data-carrito-qty]");
-    if (!inp) return 0;
-    let q = leerCantidadInput(inp);
-    inp.value = String(q); // normalizamos el input por si pegaron texto raro
-    const sub = unit * q;
-    const cell = fila.querySelector("[data-carrito-subtotal]");
-    if (cell) cell.textContent = formatoPrecioCOPesos(sub);
-    return sub; // el total general suma lo que devuelve cada fila
-  }
-
-  function recalcularTotales() {
-    let sum = 0;
-    filas().forEach((f) => {
-      sum += actualizarFila(f);
+      const tr = document.createElement("tr");
+      tr.setAttribute("data-carrito-fila", "");
+      tr.dataset.lineaId = linea.id || nuevaLineaCarritoId();
+      tr.dataset.slug = linea.slug;
+      tr.dataset.titulo = linea.titulo || "";
+      tr.dataset.imagen = linea.imagen || "";
+      tr.dataset.colorId = linea.colorId || "";
+      tr.dataset.colorEtiqueta = linea.colorEtiqueta || "";
+      tr.dataset.storageId = linea.storageId || "";
+      tr.dataset.precioUnit = String(unit);
+      tr.innerHTML = `
+        <td><input type="checkbox" class="carrito-tabla__check" checked aria-label="Seleccionar ${escaparTextoHtml(linea.titulo)}" /></td>
+        <td><img class="carrito-tabla__img" src="${escaparTextoHtml(linea.imagen)}" alt="" width="72" height="72" decoding="async" /></td>
+        <td class="carrito-tabla__nombre">${escaparTextoHtml(linea.titulo || "")}</td>
+        <td class="carrito-tabla__precio-unit">${precioHtml}</td>
+        <td><span class="carrito-tabla__color">${escaparTextoHtml(linea.colorEtiqueta || "—")}</span></td>
+        <td>
+          <div class="carrito-cantidad">
+            <button type="button" class="carrito-cantidad__btn" data-carrito-menos aria-label="Reducir cantidad">−</button>
+            <input class="carrito-cantidad__input" type="number" inputmode="numeric" min="1" max="99" value="${qty}" data-carrito-qty aria-label="Cantidad" />
+            <button type="button" class="carrito-cantidad__btn" data-carrito-mas aria-label="Aumentar cantidad">+</button>
+          </div>
+        </td>
+        <td class="carrito-tabla__subtotal" data-carrito-subtotal>${formatoPrecioCOPesos(montos.neto)}</td>`;
+      tbody.appendChild(tr);
     });
-    const fmt = formatoPrecioCOPesos(sum);
-    if (subResumen) subResumen.textContent = fmt;
-    if (totalResumen) totalResumen.textContent = fmt;
-    actualizarBadgeCabecera(filas().length); // en demo: badge = nº de líneas, no suma de cantidades
-  }
 
-  // Tras vaciar: ocultar tabla, mostrar mensaje, poner totales en $0
-  function aplicarVacioUi() {
-    const hay = filas().length > 0;
+    const hay = lineas.length > 0;
     if (wrapTabla) wrapTabla.hidden = !hay;
     if (vacioMsg) vacioMsg.hidden = hay;
-    if (!hay) {
-      if (subResumen) subResumen.textContent = formatoPrecioCOPesos(0);
-      if (totalResumen) totalResumen.textContent = formatoPrecioCOPesos(0);
-      actualizarBadgeCabecera(0);
-      if (selTodos) selTodos.checked = false;
+    if (!hay && selTodos) selTodos.checked = false;
+
+    let brutoT = 0;
+    let netoT = 0;
+    lineas.forEach((linea) => {
+      const p0 = cat && cat[linea.slug];
+      const m = montoLineaCarritoPromo(linea, p0);
+      brutoT += m.bruto;
+      netoT += m.neto;
+    });
+    const desc = brutoT - netoT;
+    if (filaBruto && subBruto) {
+      const mostrar = desc > 0;
+      filaBruto.hidden = !mostrar;
+      if (mostrar) subBruto.textContent = formatoPrecioCOPesos(brutoT);
     }
+    if (filaDesc && ddDesc) {
+      const mostrar = desc > 0;
+      filaDesc.hidden = !mostrar;
+      if (mostrar) ddDesc.textContent = `−${formatoPrecioCOPesos(desc)}`;
+    }
+    if (subResumen) subResumen.textContent = formatoPrecioCOPesos(netoT);
+    
+    let costoEnvio = 0;
+    if (netoT > 400000 || netoT === 0) {
+      costoEnvio = 0;
+      if (envioResumen) envioResumen.innerHTML = '<span class="carrito-resumen__badge-gratis">Gratis</span>';
+    } else {
+      costoEnvio = 15000;
+      if (envioResumen) envioResumen.textContent = formatoPrecioCOPesos(costoEnvio);
+    }
+    
+    if (totalResumen) totalResumen.textContent = formatoPrecioCOPesos(netoT + costoEnvio);
+    aplicarBadgeCarritoGlobal();
   }
 
   if (tbody) {
-    // Un solo listener en el tbody: delegación de eventos (funciona aunque no existan filas dinámicas nuevas aquí)
     tbody.addEventListener("click", (e) => {
       const fila = e.target.closest("[data-carrito-fila]");
       if (!fila) return;
@@ -2134,17 +2744,17 @@ function configurarCarritoPagina() {
       if (!inp) return;
       if (e.target.closest("[data-carrito-menos]")) {
         inp.value = String(Math.max(1, leerCantidadInput(inp) - 1));
-        recalcularTotales();
+        guardarDesdeDomYPintar();
       } else if (e.target.closest("[data-carrito-mas]")) {
         inp.value = String(Math.min(99, leerCantidadInput(inp) + 1));
-        recalcularTotales();
+        guardarDesdeDomYPintar();
       }
     });
     tbody.addEventListener("input", (e) => {
-      if (e.target.matches("[data-carrito-qty]")) recalcularTotales(); // mientras escribe en el input
+      if (e.target.matches("[data-carrito-qty]")) guardarDesdeDomYPintar();
     });
     tbody.addEventListener("change", (e) => {
-      if (e.target.matches("[data-carrito-qty]")) recalcularTotales(); // al salir del campo (pegar, flechas…)
+      if (e.target.matches("[data-carrito-qty]")) guardarDesdeDomYPintar();
       if (e.target.matches(".carrito-tabla__check") && selTodos) {
         const checks = root.querySelectorAll(".carrito-tabla__check");
         if (checks.length === 0) return;
@@ -2168,19 +2778,129 @@ function configurarCarritoPagina() {
 
   if (btnVaciar) {
     btnVaciar.addEventListener("click", () => {
-      if (tbody) tbody.innerHTML = "";
-      aplicarVacioUi();
+      if (!window.confirm("¿Vaciar todo el carrito?")) return;
+      st.vaciarCarrito(email);
+      pintarTablaDesdeStore();
     });
+  }
+
+  function metodoPagoSeleccionado() {
+    const r = document.querySelector('input[name="novatech-metodo-pago"]:checked');
+    return r ? r.value : "Nequi";
   }
 
   if (btnPagar) {
     btnPagar.addEventListener("click", () => {
-      if (filas().length === 0) return;
-      window.alert("Demo: aquí iría el proceso de pago (pasarela o checkout).");
+      if (!st.estaAutenticado()) {
+        window.alert("Debes iniciar sesión para pagar y guardar tu pedido.");
+        window.location.href = "./iniciar-sesion.html";
+        return;
+      }
+      
+      const direcciones = st.obtenerDirecciones(email);
+      if (!direcciones || direcciones.length === 0) {
+        window.alert("Debes registrar una dirección de envío en tu cuenta antes de realizar un pedido.");
+        window.location.href = "./cuenta-direcciones.html";
+        return;
+      }
+
+      const lineas = st.obtenerCarrito(email);
+      if (!lineas.length) {
+        window.alert("Tu carrito está vacío.");
+        return;
+      }
+
+      // Llenar el select de direcciones en el modal
+      const selectDir = document.querySelector("[data-carrito-select-direccion]");
+      if (selectDir) {
+        selectDir.innerHTML = "";
+        direcciones.forEach(dir => {
+          const opt = document.createElement("option");
+          opt.value = dir.id;
+          opt.textContent = `${dir.direccion}${dir.barrio ? ` (${dir.barrio})` : ""} - ${dir.ciudadTexto || ""}`;
+          if (dir.predeterminada) opt.selected = true;
+          selectDir.appendChild(opt);
+        });
+      }
+
+      if (dlg && typeof dlg.showModal === "function") {
+        dlg.showModal();
+        
+        // Manejar la visibilidad del campo de comprobante
+        const radiosPago = document.querySelectorAll('input[name="novatech-metodo-pago"]');
+        const compDiv = document.getElementById("comprobante-transferencia");
+        const actComp = () => {
+          if (!compDiv) return;
+          const val = metodoPagoSeleccionado();
+          if (val === "Visa / Mastercard") {
+            compDiv.style.display = "none";
+          } else {
+            compDiv.style.display = "block";
+          }
+        };
+        radiosPago.forEach(r => r.addEventListener("change", actComp));
+        actComp();
+
+      } else {
+        window.alert("Tu navegador no soporta ventanas modales nativas; prueba con Chrome o Edge actualizado.");
+      }
     });
   }
 
-  recalcularTotales();
+  if (btnDlgCancel && dlg) {
+    btnDlgCancel.addEventListener("click", () => dlg.close());
+  }
+  if (btnDlgOk && dlg) {
+    btnDlgOk.addEventListener("click", () => {
+      // Validar comprobante si aplica
+      const compDiv = document.getElementById("comprobante-transferencia");
+      if (compDiv && compDiv.style.display !== "none") {
+        const fileInp = document.getElementById("comprobante-archivo");
+        if (fileInp && !fileInp.files.length) {
+          window.alert("Por favor adjunta el comprobante de tu transferencia para poder confirmar el pedido.");
+          return;
+        }
+      }
+
+      const cat = catalogoNovaTech();
+      const lineas = st.obtenerCarrito(email);
+      if (!lineas.length) {
+        dlg.close();
+        return;
+      }
+      let brutoT = 0;
+      let netoT = 0;
+      lineas.forEach((linea) => {
+        const p0 = cat && cat[linea.slug];
+        const m = montoLineaCarritoPromo(linea, p0);
+        brutoT += m.bruto;
+        netoT += m.neto;
+      });
+      let costoEnvio = (netoT > 400000 || netoT === 0) ? 0 : 15000;
+      const pedido = {
+        id: `#NT-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 9000) + 1000)}`,
+        creadoEn: Date.now(),
+        metodoPago: metodoPagoSeleccionado(),
+        total: netoT + costoEnvio,
+        totalLista: brutoT,
+        items: lineas.map((l) => ({
+          slug: l.slug,
+          titulo: l.titulo,
+          imagen: l.imagen,
+          colorId: l.colorId,
+          qty: l.qty,
+          precioUnit: l.precioUnit,
+        })),
+      };
+      st.agregarPedido(email, pedido);
+      st.vaciarCarrito(email);
+      dlg.close();
+      window.alert("Has realizado tu compra exitosamente");
+      pintarTablaDesdeStore();
+    });
+  }
+
+  pintarTablaDesdeStore();
 }
 
 /*
@@ -2189,7 +2909,11 @@ function configurarCarritoPagina() {
  * ═══════════════════════════════════════════════════════════════════════════
  */
 
+protegerPaginasCuenta(); // redirige a login si falta sesión en área “Mi cuenta”
 pintarMenuCuentaSegunSesion(); // enlaces Invitado vs Mi cuenta en header/drawer
+aplicarBadgeCarritoGlobal(); // contador del carrito según usuario / invitado
+configurarCierreSesionGlobal(); // enlace “Cerrar sesión” en el menú cuenta
+configurarAnadirCarritoDesdeTarjetas(); // botón carrito en tarjetas del sitio
 
 sanitizarColoresImagenesDuplicadasEnCatalogo(); // quita colores repetidos por misma imagen (antes de listar/ficha)
 enriquecerCatalogoNovaTech(); // añade stock simulado y sobrecargas de precio (una sola vez por carga)
@@ -2202,10 +2926,10 @@ configurarCarruselProductos(); // botones prev/next del carrusel de productos
 configurarFiltrosDrawerMovil(); // panel filtros en móvil en productos.html (si existe marcador)
 configurarCatalogoProductos(); // productos.html — grid, filtros, orden
 configurarFichaProducto(); // producto-detalle.html — ?p= slug
-configurarCarritoPagina(); // carrito.html — cantidades y totales
+configurarCarritoPagina(); // carrito.html — cantidades, promos, pago simulado
 configurarMuestraClaveAuth(); // ojito mostrar contraseña en login/registro
-configurarValidacionRegistro(); // mensajes HTML5 / reglas extra en registro
-configurarEnvioLoginDemo(); // submit login → sessionStorage → redirección
+configurarValidacionRegistro(); // registro → localStorage + sesión
+configurarEnvioLoginDemo(); // login → sessionStorage + inicio
 rellenarSidebarCuenta(); // saludo en páginas de “Mi cuenta”
 configurarPaginaEditarPerfil(); // editar-perfil.html
 configurarPaginaDirecciones(); // direcciones

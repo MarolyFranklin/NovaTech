@@ -7,6 +7,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>Carrito de compras | NovaTech</title>
     <meta name="description" content="Revisa los productos en tu carrito NovaTech y finaliza tu pedido.">
+    <meta name="keywords" content="tecnología, laptops, smartphones, accesorios, gaming, ofertas, marcas">
     <meta name="author" content="Maroly Franklin Lemus">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="icon" type="image/png" href="./img/icon.png" sizes="16x16">
@@ -106,10 +107,10 @@
 
     <main class="contenido contenido--carrito">
       <div class="contenedor" data-carrito>
-        <header class="carrito-cabecera">
+        <div class="carrito-cabecera">
           <h1 class="carrito-titulo">Carrito de compras</h1>
           <p class="carrito-subtitulo">Revisa los productos, cantidades y total antes de continuar al pago.</p>
-        </header>
+        </div>
 
         <div class="carrito-layout">
           <div class="carrito-layout__principal">
@@ -131,57 +132,7 @@
                     </tr>
                   </thead>
                   <tbody data-carrito-cuerpo>
-                    <tr data-carrito-fila data-precio-unit="4500000">
-                      <td><input type="checkbox" class="carrito-tabla__check" checked aria-label="Seleccionar iPhone 14" /></td>
-                      <td>
-                        <img class="carrito-tabla__img" src="./img/producto-iphone-14-azul.png" alt="" width="72" height="72" decoding="async" />
-                      </td>
-                      <td class="carrito-tabla__nombre">iPhone 14</td>
-                      <td class="carrito-tabla__precio-unit">$4.500.000</td>
-                      <td><span class="carrito-tabla__color">Azul</span></td>
-                      <td>
-                        <div class="carrito-cantidad">
-                          <button type="button" class="carrito-cantidad__btn" data-carrito-menos aria-label="Reducir cantidad">−</button>
-                          <input class="carrito-cantidad__input" type="number" inputmode="numeric" min="1" max="99" value="1" data-carrito-qty aria-label="Cantidad iPhone 14" />
-                          <button type="button" class="carrito-cantidad__btn" data-carrito-mas aria-label="Aumentar cantidad">+</button>
-                        </div>
-                      </td>
-                      <td class="carrito-tabla__subtotal" data-carrito-subtotal>$4.500.000</td>
-                    </tr>
-                    <tr data-carrito-fila data-precio-unit="680000">
-                      <td><input type="checkbox" class="carrito-tabla__check" checked aria-label="Seleccionar AirPods Pro" /></td>
-                      <td>
-                        <img class="carrito-tabla__img" src="./img/producto-airpods-pro-2gen-blanco.png" alt="" width="72" height="72" decoding="async" />
-                      </td>
-                      <td class="carrito-tabla__nombre">Apple AirPods Pro (2.ª gen)</td>
-                      <td class="carrito-tabla__precio-unit">$680.000</td>
-                      <td><span class="carrito-tabla__color">Blanco</span></td>
-                      <td>
-                        <div class="carrito-cantidad">
-                          <button type="button" class="carrito-cantidad__btn" data-carrito-menos aria-label="Reducir cantidad">−</button>
-                          <input class="carrito-cantidad__input" type="number" inputmode="numeric" min="1" max="99" value="2" data-carrito-qty aria-label="Cantidad AirPods Pro" />
-                          <button type="button" class="carrito-cantidad__btn" data-carrito-mas aria-label="Aumentar cantidad">+</button>
-                        </div>
-                      </td>
-                      <td class="carrito-tabla__subtotal" data-carrito-subtotal>$1.360.000</td>
-                    </tr>
-                    <tr data-carrito-fila data-precio-unit="2450000">
-                      <td><input type="checkbox" class="carrito-tabla__check" checked aria-label="Seleccionar HP Pavilion 15" /></td>
-                      <td>
-                        <img class="carrito-tabla__img" src="./img/producto-hp-pavilion-15-plata.png" alt="" width="72" height="72" decoding="async" />
-                      </td>
-                      <td class="carrito-tabla__nombre">HP Pavilion 15</td>
-                      <td class="carrito-tabla__precio-unit">$2.450.000</td>
-                      <td><span class="carrito-tabla__color">Plateado</span></td>
-                      <td>
-                        <div class="carrito-cantidad">
-                          <button type="button" class="carrito-cantidad__btn" data-carrito-menos aria-label="Reducir cantidad">−</button>
-                          <input class="carrito-cantidad__input" type="number" inputmode="numeric" min="1" max="99" value="1" data-carrito-qty aria-label="Cantidad HP Pavilion 15" />
-                          <button type="button" class="carrito-cantidad__btn" data-carrito-mas aria-label="Aumentar cantidad">+</button>
-                        </div>
-                      </td>
-                      <td class="carrito-tabla__subtotal" data-carrito-subtotal>$2.450.000</td>
-                    </tr>
+                    <!-- Filas generadas desde localStorage/sessionStorage (app.js). -->
                   </tbody>
                 </table>
               </div>
@@ -205,17 +156,25 @@
                 Resumen de pedido
               </h2>
               <dl class="carrito-resumen__lineas">
+                <div class="carrito-resumen__fila" data-carrito-fila-bruto hidden>
+                  <dt>Subtotal (precio lista)</dt>
+                  <dd data-carrito-subtotal-bruto>$0</dd>
+                </div>
+                <div class="carrito-resumen__fila" data-carrito-fila-descuento hidden>
+                  <dt>Promociones</dt>
+                  <dd data-carrito-descuentos>−$0</dd>
+                </div>
                 <div class="carrito-resumen__fila">
                   <dt>Subtotal</dt>
-                  <dd data-carrito-subtotal-resumen>$8.310.000</dd>
+                  <dd data-carrito-subtotal-resumen>$0</dd>
                 </div>
                 <div class="carrito-resumen__fila">
                   <dt><span class="carrito-resumen__dt-con-icono"><i class="fa-solid fa-truck-fast" aria-hidden="true"></i> Envío</span></dt>
-                  <dd><span class="carrito-resumen__badge-gratis">Gratis</span></dd>
+                  <dd data-carrito-envio-resumen><span class="carrito-resumen__badge-gratis">Gratis</span></dd>
                 </div>
                 <div class="carrito-resumen__fila carrito-resumen__fila--total">
                   <dt>Total</dt>
-                  <dd data-carrito-total-resumen>$8.310.000</dd>
+                  <dd data-carrito-total-resumen>$0</dd>
                 </div>
               </dl>
               <div class="carrito-resumen__botones">
@@ -226,6 +185,37 @@
         </div>
       </div>
     </main>
+
+    <!-- Modal nativo: métodos de pago (logos también en pie de página). -->
+    <dialog class="novatech-dialog-pago" data-carrito-dialog-pago aria-labelledby="novatech-dlg-pago-titulo">
+      <div class="novatech-dialog-pago__panel">
+        <h2 id="novatech-dlg-pago-titulo" class="novatech-dialog-pago__titulo">Finalizar pedido</h2>
+        <p class="novatech-dialog-pago__txt">El cobro es simulado; no se procesa ningún pago real.</p>
+        
+        <h3 class="novatech-dialog-pago__subtitulo">Dirección de envío</h3>
+        <select class="catalogo-orden__select" data-carrito-select-direccion style="width:100%; margin-bottom: 1.25rem;">
+           <!-- Opciones cargadas dinámicamente -->
+        </select>
+
+        <h3 class="novatech-dialog-pago__subtitulo">Método de pago</h3>
+        <div class="novatech-dialog-pago__medios" role="radiogroup" aria-label="Método de pago">
+          <label class="novatech-dialog-pago__opcion"><input type="radio" name="novatech-metodo-pago" value="Nequi" checked /> Nequi</label>
+          <label class="novatech-dialog-pago__opcion"><input type="radio" name="novatech-metodo-pago" value="Visa / Mastercard" /> Visa / Mastercard</label>
+          <label class="novatech-dialog-pago__opcion"><input type="radio" name="novatech-metodo-pago" value="PSE Bancolombia" /> PSE Bancolombia</label>
+          <label class="novatech-dialog-pago__opcion"><input type="radio" name="novatech-metodo-pago" value="Davivienda" /> Davivienda</label>
+        </div>
+
+        <div id="comprobante-transferencia" class="novatech-dialog-pago__comprobante">
+          <p class="novatech-dialog-pago__comprobante-txt">Transfiere a la cuenta <strong>123-456-7890</strong> y adjunta el comprobante.</p>
+          <input type="file" id="comprobante-archivo" class="novatech-dialog-pago__archivo" accept="image/*,.pdf" />
+        </div>
+
+        <div class="novatech-dialog-pago__acciones">
+          <button type="button" class="boton boton--carrito-pill boton--carrito-pill--muted" data-carrito-pago-cancelar>Cancelar</button>
+          <button type="button" class="boton boton--carrito-pill boton--carrito-pill--primario" data-carrito-pago-confirmar>Confirmar compra</button>
+        </div>
+      </div>
+    </dialog>
 
     <footer class="pie">
       <div class="contenedor pie__contenido">
@@ -280,6 +270,8 @@
       </div>
     </footer>
 
+    <script src="./js/catalogo-fichas.js"></script>
+    <script src="./js/novatech-store.js"></script>
     <script src="./js/app.js" defer></script>
 </body>
 </html>

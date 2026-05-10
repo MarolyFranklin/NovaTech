@@ -7,6 +7,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>Direcciones | NovaTech</title>
     <meta name="description" content="Gestiona tus direcciones de envío en NovaTech">
+    <meta name="keywords" content="tecnología, laptops, smartphones, accesorios, gaming, ofertas, marcas">
     <meta name="author" content="Maroly Franklin Lemus">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="icon" type="image/png" href="./img/icon.png" sizes="16x16">
@@ -174,50 +175,16 @@
               <div class="cuenta-dir-v2-panel" id="dir-panel-gestion" role="tabpanel" aria-labelledby="dir-tab-gestion" data-dir-panel="gestion">
                 <div class="cuenta-dir-v2-panel-head">
                   <h2 class="cuenta-dir-v2-panel-head__tit">Tus registros</h2>
-                  <span class="cuenta-dir-v2-panel-head__n" data-dir-contador aria-live="polite">2</span>
+                  <span class="cuenta-dir-v2-panel-head__n" data-dir-contador aria-live="polite">0</span>
                 </div>
 
-                <div class="cuenta-dir-v2-vacio" data-dir-vacio hidden>
+                <div class="cuenta-dir-v2-vacio" data-dir-vacio>
                   <p class="cuenta-dir-v2-vacio__tit">Sin direcciones todavía</p>
                   <p class="cuenta-dir-v2-vacio__txt">Pasa a <strong>Registrar nueva</strong> y completa el formulario.</p>
                 </div>
 
                 <ul class="cuenta-dir-v2-stack" data-dir-lista>
-                  <li class="cuenta-dir-v2-stack__li">
-                    <article class="cuenta-dir-fila" data-dir-card data-dir-predeterminada>
-                      <div class="cuenta-dir-fila__icono" aria-hidden="true"><i class="fa-solid fa-house-chimney"></i></div>
-                      <div class="cuenta-dir-fila__body">
-                        <div class="cuenta-dir-fila__row1">
-                          <h3 class="cuenta-dir-fila__nombre">Jardín</h3>
-                          <span class="cuenta-dir-fila__chip">Principal</span>
-                        </div>
-                        <p class="cuenta-dir-fila__linea">Calle 22A #05 - 12 · Jardín</p>
-                        <p class="cuenta-dir-fila__linea">Neiva, Huila — Colombia</p>
-                        <p class="cuenta-dir-fila__tel"><i class="fa-solid fa-phone" aria-hidden="true"></i> +57 311 520 1054</p>
-                      </div>
-                      <div class="cuenta-dir-fila__tools">
-                        <button type="button" class="cuenta-dir-fila__btn" data-dir-editar><i class="fa-solid fa-pen" aria-hidden="true"></i><span class="visually-hidden"> Editar</span></button>
-                        <button type="button" class="cuenta-dir-fila__btn cuenta-dir-fila__btn--quitar" data-dir-eliminar><i class="fa-solid fa-trash" aria-hidden="true"></i><span class="visually-hidden"> Eliminar</span></button>
-                      </div>
-                    </article>
-                  </li>
-                  <li class="cuenta-dir-v2-stack__li">
-                    <article class="cuenta-dir-fila" data-dir-card>
-                      <div class="cuenta-dir-fila__icono" aria-hidden="true"><i class="fa-solid fa-briefcase"></i></div>
-                      <div class="cuenta-dir-fila__body">
-                        <div class="cuenta-dir-fila__row1">
-                          <h3 class="cuenta-dir-fila__nombre">Chapinero</h3>
-                        </div>
-                        <p class="cuenta-dir-fila__linea">Carrera 7 #71-21 · Chapinero</p>
-                        <p class="cuenta-dir-fila__linea">Bogotá, Cundinamarca — Colombia</p>
-                        <p class="cuenta-dir-fila__tel"><i class="fa-solid fa-phone" aria-hidden="true"></i> +57 320 880 4410</p>
-                      </div>
-                      <div class="cuenta-dir-fila__tools">
-                        <button type="button" class="cuenta-dir-fila__btn" data-dir-editar><i class="fa-solid fa-pen" aria-hidden="true"></i><span class="visually-hidden"> Editar</span></button>
-                        <button type="button" class="cuenta-dir-fila__btn cuenta-dir-fila__btn--quitar" data-dir-eliminar><i class="fa-solid fa-trash" aria-hidden="true"></i><span class="visually-hidden"> Eliminar</span></button>
-                      </div>
-                    </article>
-                  </li>
+                  <!-- Direcciones del usuario (localStorage) cargadas por app.js. -->
                 </ul>
               </div>
 
@@ -372,6 +339,7 @@
       </div>
     </footer>
 
+    <script src="./js/novatech-store.js"></script>
     <script src="./js/app.js" defer></script>
 </body>
 </html>

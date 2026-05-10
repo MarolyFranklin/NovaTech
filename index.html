@@ -8,6 +8,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>Tienda NovaTech</title>
     <meta name="description" content="Tienda virtual de productos tecnologicos">
+    <meta name="keywords" content="tecnología, laptops, smartphones, accesorios, gaming, ofertas, marcas">
     <meta name="author" content="Maroly Franklin Lemus">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="icon" type="image/png" href="./img/icon.png" sizes="16x16">
@@ -54,6 +55,7 @@
           <i class="fa-solid fa-bars" aria-hidden="true"></i>
         </button>
       </div>
+        
 
       <div class="encabezado__capa encabezado__vista-movil" data-menu-movil-capa aria-hidden="true"></div>
 
@@ -69,11 +71,13 @@
             <i class="buscador__icono fa-solid fa-magnifying-glass" aria-hidden="true"></i>
             <input class="buscador__entrada" type="search" name="q" placeholder="Busca algo..." />
           </form>
+          
           <nav class="encabezado__drawer-nav" aria-label="Navegación principal">
             <a class="encabezado__drawer-enlace encabezado__drawer-enlace--activo" href="./index.html">Inicio</a>
             <a class="encabezado__drawer-enlace" href="./productos.html">Productos</a>
             <a class="encabezado__drawer-enlace" href="./sobre-nosotros.html">Sobre Nosotros</a>
           </nav>
+          
           <div class="acciones encabezado__acciones-drawer">
             <a class="accion accion--drawer-fila accion--con-badge" href="./carrito.html" aria-label="Mi carrito, 3 productos">
               <span class="accion__badge" data-carrito-badge-header aria-hidden="true">3</span>
@@ -104,6 +108,7 @@
           <a class="navegacion__enlace" href="./sobre-nosotros.html">Sobre Nosotros</a>
         </div>
       </nav>
+       
     </header>
 
     <main class="contenido">
@@ -125,7 +130,7 @@
                       <p class="banner__hasta">Hasta</p>
                       <p class="banner__porcentaje">50%</p>
                       <p class="banner__detalle">de DESCUENTO</p>
-                      <a class="boton boton--primario" href="#">COMPRA AHORA</a>
+                      <a class="boton boton--primario" href="./productos.html?orden=promociones">COMPRA AHORA</a>
                     </div>
                   </div>
                 </article>
@@ -138,7 +143,7 @@
                       <p class="banner__hasta">Hasta</p>
                       <p class="banner__porcentaje">30%</p>
                       <p class="banner__detalle">en selección</p>
-                      <a class="boton boton--primario" href="#">VER MÁS</a>
+                      <a class="boton boton--primario" href="./productos.html?cat=smartphone">VER MÁS</a>
                     </div>
                   </div>
                 </article>
@@ -151,13 +156,12 @@
                       <p class="banner__hasta">Hasta</p>
                       <p class="banner__porcentaje">40%</p>
                       <p class="banner__detalle">por tiempo limitado</p>
-                      <a class="boton boton--primario" href="#">APROVECHA</a>
+                      <a class="boton boton--primario" href="./productos.html?cat=gaming">APROVECHA</a>
                     </div>
                   </div>
                 </article>
               </div>
             </div>
-
             <button class="carrusel__flecha carrusel__flecha--derecha" type="button" aria-label="Siguiente" data-carrusel-siguiente>
               <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
             </button>
@@ -178,7 +182,7 @@
             <i class="icono icono--envio fa-solid fa-truck-fast" aria-hidden="true"></i>
             <div class="beneficio__texto">
               <p class="beneficio__titulo">Envío gratis</p>
-              <p class="beneficio__detalle">En compras desde $200.000</p>
+              <p class="beneficio__detalle">En compras desde $400.000</p>
             </div>
           </div>
           <div class="beneficio">
@@ -338,13 +342,14 @@
 
       <div class="pie__barra">
         <div class="contenedor pie__barra-contenido">
-          <p class="pie__derechos">© 2026 NovaTech - Todos los derechos reservados</p>
+          <small class="pie__derechos">© 2026 NovaTech - Todos los derechos reservados</small>
         </div>
       </div>
     </footer>
 
     <!-- CATALOGO_FICHAS define productos; app.js (defer) inicializa menús, carruseles y catálogo si la página lo usa. -->
     <script src="./js/catalogo-fichas.js"></script>
+    <script src="./js/novatech-store.js"></script>
     <script src="./js/app.js" defer></script>
   </body>
 </html>
